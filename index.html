@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SCG Natural Gas Market Training</title>
+<meta name="claude:search" content="SCG Natural Gas Market Training is a set of seven interactive modules on how the natural gas market works. The player schedules pipeline nominations, keeps a storage field through winter, routes LNG cargoes, brokers bidweek, makes markets, lends against wells and hedges real trades with futures, basis swaps, index swaps, options and forwards. Dark iron-and-brass interface with survey-style maps of North American pipelines and world LNG sailing lanes. Also a gas trading simulator, hedging game or energy markets classroom exercise.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* Dark iron plates with brass accents. Layout: one centred column (max 1180px); each module is a stack of panels. */
+:root{
+  --soot:#0b0c0d; --iron:#17191b; --iron2:#1f2326; --iron3:#2a2f33; --edge:#3a4045;
+  --bone:#ddd5c3; --dim:#a59e90; --mute:#7d776c;
+  --brass:#b38a44; --brass2:#d9b56a; --blue:#5aa5d8; --blue2:#9bd0f5;
+  --wax:#7d1d18; --blood:#d0564a; --verd:#62a890; --ember:#d08238;
+  /* status text, one meaning each: --todo still to be completed, --wrong incorrect, --ok correct or complete */
+  --ok:#28d282; --todo:#f08714; --wrong:#ff465f;
+  --parch:#d9cdb0; --ink:#1c1712;
+  --f-black:'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;
+  --f-plaque:'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;
+  --f-body:'IBM Plex Sans','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;
+  --f-ledger:'IBM Plex Mono','SFMono-Regular',Consolas,'Courier New',monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--soot);color:var(--bone);font:16px/1.5 var(--f-body);-webkit-font-smoothing:antialiased;
+  background-image:radial-gradient(ellipse 900px 420px at 50% -80px,rgba(179,138,68,.13),transparent 70%),
+  url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .55  0 0 0 0 .5  0 0 0 0 .45  0 0 0 .1 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  background-attachment:scroll,scroll}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+a{color:var(--brass2)} a:hover{color:var(--bone)}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.page{max-width:1180px;margin:0 auto;padding:22px 18px 60px;display:flex;flex-direction:column;gap:20px}
+h1,h2,h3,h4{margin:0;font-weight:600;text-wrap:balance}
+p{margin:0 0 .7em} p:last-child{margin-bottom:0}
+small,.small{font-size:.86em;color:var(--dim)}
+.num{font-family:var(--f-ledger);font-variant-numeric:tabular-nums}
+
+/* plates */
+.plate{position:relative;background:linear-gradient(180deg,#24282c,#191c1f 52%,#131517);border:1px solid #000;border-radius:2px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.09),inset 0 0 0 1px rgba(255,255,255,.025),inset 0 -1px 0 rgba(0,0,0,.7),0 14px 28px rgba(0,0,0,.5);padding:24px 26px}
+.plate::before{content:"";position:absolute;inset:7px;pointer-events:none;background:
+  radial-gradient(circle at 4px 4px,#9a9fa3 0 1.1px,#3d4246 1.5px 3.1px,transparent 3.5px) left top/8px 8px no-repeat,
+  radial-gradient(circle at 4px 4px,#9a9fa3 0 1.1px,#3d4246 1.5px 3.1px,transparent 3.5px) right top/8px 8px no-repeat,
+  radial-gradient(circle at 4px 4px,#9a9fa3 0 1.1px,#3d4246 1.5px 3.1px,transparent 3.5px) left bottom/8px 8px no-repeat,
+  radial-gradient(circle at 4px 4px,#9a9fa3 0 1.1px,#3d4246 1.5px 3.1px,transparent 3.5px) right bottom/8px 8px no-repeat}
+.plate.tight{padding:16px 18px}
+.plate h3{font:600 1.02rem/1.25 var(--f-plaque);letter-spacing:.01em;color:var(--brass2);text-shadow:0 -1px 0 #000;margin-bottom:12px;padding-bottom:10px;
+  border-bottom:1px solid #0a0b0c;box-shadow:0 1px 0 rgba(255,255,255,.07)}
+.plate h4{font:600 .9rem var(--f-plaque);letter-spacing:.01em;color:var(--dim);margin:14px 0 6px}
+.groove{height:2px;border-top:1px solid #070808;border-bottom:1px solid rgba(255,255,255,.07);margin:16px 0}
+.cols{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));align-items:start}
+.cols > *,.split > *{min-width:0}
+.split{display:grid;gap:20px;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:start}
+@media (max-width:900px){.split{grid-template-columns:minmax(0,1fr)}}
+.stack{display:flex;flex-direction:column;gap:20px;min-width:0}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.spread{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+
+/* masthead */
+.mast{display:grid;grid-template-columns:1fr auto;gap:22px;align-items:center}
+@media (max-width:820px){.mast{grid-template-columns:1fr}}
+.mast h1{font:700 clamp(1.7rem,3.6vw,2.5rem)/1.05 var(--f-black);letter-spacing:-.01em;
+  background:linear-gradient(180deg,#f3e3b4,#c9a05a 55%,#8a682c);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #000)}
+.mast .sub{font:400 1rem var(--f-body);color:var(--dim);margin-top:8px}
+.reliq{border:1px solid #000;background:#101214;box-shadow:inset 0 2px 8px rgba(0,0,0,.8),0 1px 0 rgba(255,255,255,.06);padding:10px 14px;min-width:230px}
+.reliq dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:.92rem}
+.reliq dt{color:var(--mute);font:500 .82rem var(--f-plaque);align-self:center}
+.reliq dd{margin:0;text-align:right;font-family:var(--f-ledger);color:var(--bone)}
+.reliq input{width:7.5em;background:#0a0b0c;border:1px solid var(--edge);color:var(--brass2);font:700 .95rem var(--f-ledger);padding:2px 6px;text-align:right;text-transform:uppercase}
+
+/* book rows and chapter windows */
+.book{display:flex;flex-direction:column;gap:12px}
+.book > header{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px}
+.book > header h2{font:600 1.35rem var(--f-black);color:var(--bone)}
+.book > header span{color:var(--dim)}
+.windows{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(215px,1fr))}
+.win{position:relative;display:grid;grid-template-columns:54px 1fr;gap:12px;align-items:center;text-align:left;color:inherit;font:inherit;cursor:pointer;
+  background:linear-gradient(180deg,#1e2225,#141618);border:1px solid #000;border-radius:2px;padding:12px 14px 12px 12px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 8px 18px rgba(0,0,0,.45)}
+.win:hover{background:linear-gradient(180deg,#252a2e,#17191b)} .win:hover .win-t{color:var(--brass2)}
+.win[disabled]{cursor:not-allowed;filter:saturate(.4) brightness(.72)}
+.win svg{width:54px;height:54px;display:block}
+.win-n{font:500 .8rem var(--f-plaque);color:var(--mute)}
+.win-t{font:600 1.08rem/1.2 var(--f-black);color:var(--bone);margin:2px 0 4px}
+.win-s{font-size:.88rem;line-height:1.3;color:var(--dim)}
+.win-st{margin-top:6px;font:500 .8rem var(--f-plaque);color:var(--mute);display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.pips{display:inline-flex;gap:3px} .pip{width:11px;height:11px;background:var(--brass2);border:1px solid #000} .pip.off{background:#2a2f33}
+
+/* buttons and controls */
+.btn{font:600 .9rem var(--f-plaque);letter-spacing:.01em;color:#1a1408;background:linear-gradient(180deg,#e2c078,#b08a42 58%,#8a682c);border:1px solid #000;border-radius:2px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -2px 0 rgba(0,0,0,.28),0 2px 0 #000;padding:.72em 1.25em;cursor:pointer}
+.btn:hover{filter:brightness(1.08)} .btn:active{transform:translateY(1px);box-shadow:inset 0 2px 4px rgba(0,0,0,.4)}
+.btn[disabled]{filter:grayscale(.9) brightness(.6);cursor:not-allowed}
+.btn.iron{color:var(--brass2);background:linear-gradient(180deg,#2c3135,#1b1e21);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 2px 0 #000}
+.btn.wax{color:#f3dcd6;background:linear-gradient(180deg,#9a2a23,#6a1712);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 2px 0 #000}
+.btn.sm{font-size:.76rem;padding:.5em .9em}
+.ctl{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:baseline;margin:10px 0}
+.ctl label{font-size:.98rem} .ctl output{font:700 .98rem var(--f-ledger);color:var(--brass2)}
+.ctl input[type=range]{grid-column:1/-1} .ctl .hint{grid-column:1/-1;font-size:.84rem;color:var(--mute);line-height:1.3}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:22px;background:transparent;cursor:pointer;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:6px;background:#0a0b0c;border:1px solid #000;box-shadow:0 1px 0 rgba(255,255,255,.08)}
+input[type=range]::-moz-range-track{height:6px;background:#0a0b0c;border:1px solid #000}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;margin-top:-6px;transform:rotate(45deg);background:linear-gradient(135deg,#f0d28c,#9a7630);border:1px solid #000;box-shadow:0 1px 3px #000}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;transform:rotate(45deg);border-radius:0;background:linear-gradient(135deg,#f0d28c,#9a7630);border:1px solid #000}
+.opts{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.opt{position:relative;display:block;text-align:left;font:inherit;color:inherit;cursor:pointer;background:#121416;border:1px solid var(--edge);border-radius:2px;padding:12px 14px;
+  box-shadow:inset 0 2px 6px rgba(0,0,0,.5)}
+.opt:hover{border-color:var(--brass)} .opt.on{border-color:var(--brass2);background:#1b1a14;box-shadow:inset 0 0 0 1px var(--brass),inset 0 0 22px rgba(179,138,68,.14)}
+.opt b{display:block;font:600 .95rem var(--f-plaque);color:var(--brass2);margin-bottom:4px}
+.opt > span{display:block;font-size:.92rem;line-height:1.35;color:var(--dim)} .opt .num{color:var(--bone)}
+.seg{display:inline-flex;border:1px solid #000;box-shadow:0 1px 0 rgba(255,255,255,.07)}
+.seg button{font:600 .8rem var(--f-plaque);color:var(--dim);background:#141618;border:0;border-right:1px solid #000;padding:.55em .9em;cursor:pointer}
+.seg button:last-child{border-right:0} .seg button.on{background:linear-gradient(180deg,#d9b56a,#9a7630);color:#1a1408}
+
+/* ledger tables and readouts */
+table.ledger{width:100%;border-collapse:collapse;font-size:.93rem}
+.ledger th{font:500 .78rem var(--f-plaque);color:var(--mute);text-align:right;padding:6px 8px;border-bottom:1px solid var(--edge)}
+.ledger th:first-child,.ledger td:first-child{text-align:left}
+.ledger td{padding:6px 8px;text-align:right;border-bottom:1px solid #22262a;font-family:var(--f-ledger);font-variant-numeric:tabular-nums}
+.ledger td:first-child{font-family:var(--f-body)} .ledger tr.tot td{border-top:1px solid var(--brass);border-bottom:0;color:var(--brass2);font-weight:700}
+.scroll{overflow-x:auto}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.kv > div{background:#101214;border:1px solid #000;box-shadow:inset 0 2px 6px rgba(0,0,0,.7),0 1px 0 rgba(255,255,255,.05);padding:9px 12px}
+.kv dt,.kv .k{font:500 .78rem var(--f-plaque);color:var(--mute)}
+.kv .v{font:700 1.22rem var(--f-ledger);color:var(--bone)} .kv .s{font-size:.8rem;color:var(--dim);line-height:1.25}
+.good{color:var(--ok)!important} .todo{color:var(--todo)!important} .bad{color:var(--wrong)!important} .lit{color:var(--blue2)!important} .gilt{color:var(--brass2)!important}
+.pill{display:inline-block;font:600 .74rem var(--f-plaque);padding:2px 8px;border:1px solid currentColor;border-radius:1px}
+
+/* parchment slips */
+.slips{display:grid;gap:10px}
+.slip{position:relative;background:radial-gradient(ellipse at 30% 20%,#e6dcc2,#d2c5a4 62%,#b9a984);color:var(--ink);font:1rem/1.38 var(--f-body);padding:10px 14px 11px 16px;
+  box-shadow:0 2px 0 #000,0 6px 12px rgba(0,0,0,.4),inset 0 0 22px rgba(96,62,20,.28);border-left:5px solid var(--wax)}
+.slip b.tag{display:inline-block;font:700 .7rem var(--f-plaque);letter-spacing:.04em;color:var(--wax);margin-right:8px}
+.slip .num{font-weight:700}
+.slip.pick{cursor:pointer} .slip.pick:hover{filter:brightness(1.05)} .slip.sel{outline:3px solid var(--blue);outline-offset:1px}
+.slip.done{opacity:.45;filter:grayscale(.6)}
+
+/* scene chrome */
+.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
+.bar h2{font:700 clamp(1.4rem,3vw,1.9rem)/1.1 var(--f-black);color:var(--bone)}
+.bar .numeral{font:500 .86rem var(--f-plaque);color:var(--brass2)}
+.bar .seat{color:var(--dim);margin-top:4px}
+.steps{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.steps li{font:500 .8rem var(--f-plaque);color:var(--todo);opacity:.8;border:1px solid var(--edge);padding:4px 9px;background:#121416}
+.steps li.on{opacity:1;font-weight:700;border-color:var(--todo);background:#1c1407}
+.steps li.past{opacity:1;color:var(--ok);border-color:#1f5b3d}
+.lesson{border-left:3px solid var(--brass);padding:2px 0 2px 16px} .lesson p{max-width:68ch}
+.verdict{display:flex;flex-wrap:wrap;gap:18px;align-items:center}
+.verdict .score{font:700 3rem/1 var(--f-ledger);color:var(--ok)}
+.verdict.v-bad .score{color:var(--wrong)}
+.verdict.v-todo .score{color:var(--todo)} .verdict .pips .pip{width:18px;height:18px}
+.note{font-size:.86rem;color:var(--mute);line-height:1.4}
+ul.plain{margin:.3em 0;padding-left:1.15em} ul.plain li{margin:.25em 0;max-width:70ch}
+
+/* maps and charts */
+.mapframe{position:relative;border:1px solid #000;background:#0d1012;box-shadow:inset 0 0 0 1px rgba(255,255,255,.04),inset 0 0 40px rgba(0,0,0,.8);padding:6px}
+.mapframe svg{display:block;width:100%;height:auto}
+.sea{fill:#0e1113} .land{fill:#1e2326;stroke:#4d5458;stroke-width:.7} .lake{fill:#0e1113;stroke:#3d4347;stroke-width:.5}
+.bord{fill:none;stroke:#3a4044;stroke-width:.6;stroke-dasharray:5 3} .grat{fill:none;stroke:#1d2326;stroke-width:.6}
+.pipe{fill:none;stroke:#6b5a37;stroke-width:1;stroke-linejoin:round;stroke-linecap:round} .pipe-o{stroke:#343a3e;stroke-width:.7}
+.pipe-hi{stroke:var(--brass2);stroke-width:2.6;filter:drop-shadow(0 0 3px rgba(217,181,106,.55))}
+.pipe-flow{fill:none;stroke:#fff3cf;stroke-width:1.1;stroke-dasharray:2 12;stroke-linecap:round;animation:flow 1.6s linear infinite;opacity:.85}
+@keyframes flow{to{stroke-dashoffset:-28}}
+.lane{fill:none;stroke-linecap:round} .lane-dim{stroke:#3c5568;stroke-width:1;stroke-dasharray:2 5}
+.lane-on{stroke:var(--blue);stroke-width:2;stroke-dasharray:7 5;animation:flow 2.4s linear infinite} .lane-rival{stroke:var(--blood);stroke-width:1.4;stroke-dasharray:3 5;opacity:.85}
+.pt text{font:600 11px var(--f-plaque);fill:var(--bone);paint-order:stroke;stroke:#0b0c0d;stroke-width:3px;stroke-linejoin:round}
+.pt.city text{font:400 10.5px var(--f-body);fill:var(--mute)}
+.pt .hit{fill:transparent} .gl{font:9px var(--f-ledger);fill:#59636a} .mapnote{font:9px var(--f-ledger);fill:#59636a}
+.chart text{font:11px var(--f-ledger);fill:var(--dim)} .chart .ax{stroke:var(--edge);stroke-width:1} .chart .gr{stroke:#23282b;stroke-width:1}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.84rem;color:var(--dim);margin-top:6px}
+.legend i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px}
+#tip{position:fixed;z-index:50;pointer-events:none;max-width:280px;background:#0a0b0c;border:1px solid var(--brass);color:var(--bone);font:.82rem/1.3 var(--f-body);padding:6px 9px;box-shadow:0 6px 16px #000;display:none}
+.cast{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.cast div{border-left:3px solid var(--brass);padding-left:12px} .cast b{display:block;font:600 .95rem var(--f-plaque);color:var(--brass2)}
+.cast span{font-size:.93rem;color:var(--dim);line-height:1.35;display:block}
+.gauge{display:block;margin:0 auto;max-width:210px;width:100%}
+details.key{border:1px solid var(--edge);background:#111315;padding:10px 14px} details.key summary{cursor:pointer;font:600 .9rem var(--f-plaque);color:var(--brass2)}
+
+/* map legend: one entry per symbol or line style that appears on that map */
+.mapkey{list-style:none;margin:0;padding:8px 4px 2px;display:flex;flex-wrap:wrap;gap:5px 16px;font-size:.78rem;line-height:1.2;color:var(--dim)}
+.mapkey li{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.mapframe .mapkey svg{display:inline-block;flex:none;width:16px;height:16px}
+.mapframe .mapkey svg.ln{width:28px;height:10px}
+.mapkey .lane,.mapkey .pipe{animation:none}
+
+</style>
+</head>
+<body>
+<main class="page" id="app">
+<section class="plate"><h1 style="font:700 2rem var(--f-black);color:#d9b56a">SCG Natural Gas Market Training</h1><p>Seven interactive modules on the physical and financial natural gas market. Loading the maps.</p><noscript><p>This game needs JavaScript to run.</p></noscript></section>
+</main>
+<div id="tip" role="tooltip"></div>
+<script src="gas-maps.js"></script>
+<script>
+/* ---------- core: utilities, store, maps, charts, shell ---------- */
+'use strict';
+const MAPS = window.GAS_MAPS || {};
+const $ = (s, r) => (r || document).querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const sum = a => a.reduce((s, v) => s + v, 0);
+const F = {
+  n0: x => Math.round(x).toLocaleString('en-US'),
+  p2: x => (x < 0 ? '−\u2060$' : '$') + Math.abs(x).toFixed(2),
+  p3: x => (x < 0 ? '−\u2060$' : '$') + Math.abs(x).toFixed(3),
+  d2: x => (x < 0 ? '−' : '+') + '\u2060$' + Math.abs(x).toFixed(2),
+  usd: x => { const a = Math.abs(x), s = x < 0 ? '−\u2060$' : '$'; return s + (a >= 1e9 ? (a / 1e9).toFixed(2) + 'B' : a >= 1e6 ? (a / 1e6).toFixed(2) + 'M' : a >= 1e4 ? Math.round(a / 1e3) + 'k' : a >= 1e3 ? (a / 1e3).toFixed(1) + 'k' : a.toFixed(0)); },
+  pct: x => Math.round(x * 100) + '%',
+  ll: (lat, lon) => Math.abs(lat).toFixed(3) + '°' + (lat >= 0 ? 'N' : 'S') + ' ' + Math.abs(lon).toFixed(3) + '°' + (lon >= 0 ? 'E' : 'W')
+};
+function hash(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+function rng(seed) { let a = seed >>> 0; return function () { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function randn(r) { let u = 0; while (u === 0) u = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * r()); }
+function pick(r, probs) { const x = r(); let c = 0; for (let i = 0; i < probs.length; i++) { c += probs[i]; if (x < c) return i; } return probs.length - 1; }
+function quant(sorted, q) { const i = clamp(q * (sorted.length - 1), 0, sorted.length - 1), lo = Math.floor(i), hi = Math.ceil(i); return sorted[lo] + (sorted[hi] - sorted[lo]) * (i - lo); }
+
+/* ---------- store ---------- */
+const KEY = 'scg-gas-training.v1';
+const S = { seed: 'CLASS1', res: {}, open: false };
+function loadStore() { try { const j = JSON.parse(localStorage.getItem(KEY) || 'null'); if (j && typeof j === 'object') { if (typeof j.seed === 'string') S.seed = j.seed; if (j.res && typeof j.res === 'object') S.res = j.res; S.open = !!j.open; } } catch (e) { /* storage unavailable: play without saving */ } }
+function saveStore() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ } }
+const sealsFor = sc => (sc >= 85 ? 3 : sc >= 65 ? 2 : sc >= 40 ? 1 : 0);
+const seedFor = id => hash(S.seed.toUpperCase() + '|' + id);
+
+/* ---------- small UI builders ---------- */
+const sealsRow = n => [0, 1, 2].map(i => `<i class="pip ${i < n ? '' : 'off'}"></i>`).join('');
+const plate = (title, inner, cls) => `<section class="plate ${cls || ''}">${title ? `<h3>${title}</h3>` : ''}${inner}</section>`;
+const btn = (label, act, o) => `<button class="btn ${(o && o.cls) || ''}" data-a="${act}"${o && o.k ? ` data-k="${o.k}"` : ''}${o && o.v !== undefined ? ` data-v="${esc(o.v)}"` : ''}${o && o.off ? ' disabled' : ''}>${label}</button>`;
+const SLFMT = {}; // each slider's value formatter, so the number beside it follows the handle
+function slider(k, label, min, max, step, val, fmt, hint) {
+  SLFMT[k] = fmt;
+  return `<div class="ctl"><label for="i-${k}">${label}</label><output id="o-${k}">${fmt(val)}</output><input type="range" id="i-${k}" data-k="${k}" min="${min}" max="${max}" step="${step}" value="${val}">${hint ? `<div class="hint">${hint}</div>` : ''}</div>`;
+}
+const opt = (k, v, cur, title, body) => `<button class="opt ${String(cur) === String(v) ? 'on' : ''}" data-a="set" data-k="${k}" data-v="${esc(v)}" aria-pressed="${String(cur) === String(v)}"><b>${title}</b><span>${body}</span></button>`;
+const seg = (k, cur, items) => `<span class="seg" role="group">${items.map(([v, l]) => `<button class="${String(cur) === String(v) ? 'on' : ''}" data-a="set" data-k="${k}" data-v="${esc(v)}">${l}</button>`).join('')}</span>`;
+const kv = items => `<div class="kv">${items.map(([k, v, s, tone]) => `<div><div class="k">${k}</div><div class="v ${tone || ''}">${v}</div>${s ? `<div class="s">${s}</div>` : ''}</div>`).join('')}</div>`;
+const slip = (tag, text, cls, attrs) => `<div class="slip ${cls || ''}" ${attrs || ''}><b class="tag">${tag}</b>${text}</div>`;
+const ledger = (head, rows, totIdx) => `<div class="scroll"><table class="ledger"><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map((r, i) => `<tr class="${i === totIdx ? 'tot' : ''}">${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+// tone: 'good' correct or complete (green), 'bad' wrong (red), 'todo' left incomplete (orange). A score below target is always 'bad'.
+const MARK = { good: '✓', bad: '✗', todo: '○' };
+function verdict(score, head, bodyHtml, tone) {
+  const n = sealsFor(score), t = n === 0 ? 'bad' : (tone || 'good');
+  const rating = n === 0 ? 'Below target. Try again. · ' : t === 'good' ? (n === 3 ? 'Excellent' : n === 2 ? 'Good' : 'Passed') + ' · ' : '';
+  return `<div class="verdict v-${t}"><div class="score num">${Math.round(score)}</div><div><div class="pips">${sealsRow(n)}</div><div class="small">${rating}out of 100</div></div><div style="flex:1;min-width:240px"><b class="${t}">${MARK[t]} ${head}</b>${bodyHtml || ''}</div></div>`;
+}
+
+/* ---------- maps ---------- */
+const PT_SYM = {
+  hub: '<path d="M0-6L6 0L0 6L-6 0Z" fill="#d9b56a" stroke="#0b0c0d" stroke-width="1.2"/>',
+  lng: '<circle r="6" fill="#5aa5d8" stroke="#0b0c0d" stroke-width="1.2"/><path d="M0-3.6c1.8 2 2.6 3 2.6 4.4a2.6 2.6 0 0 1-5.2 0c0-1.4.8-2.4 2.6-4.4z" fill="#0b0c0d"/>',
+  regas: '<rect x="-5.5" y="-5.5" width="11" height="11" fill="#0b0c0d" stroke="#9bd0f5" stroke-width="2"/>',
+  store: '<path d="M-5.5 6V-1.5a5.5 5.5 0 0 1 11 0V6Z" fill="#62a890" stroke="#0b0c0d" stroke-width="1.2"/>',
+  xing: '<path d="M-6-2.6H6V2.6H-6Z" fill="#d08238" stroke="#0b0c0d" stroke-width="1.2"/>',
+  plant: '<path d="M-6 6V-2L-1 1V-2L4 1V-6H6V6Z" fill="#d0564a" stroke="#0b0c0d" stroke-width="1.1"/>',
+  node: '<circle r="4" fill="#0b0c0d" stroke="#ddd5c3" stroke-width="1.6"/>',
+  choke: '<circle r="6.5" fill="none" stroke="#d0564a" stroke-width="1.8"/><path d="M-4 0H4" stroke="#d0564a" stroke-width="1.8"/>',
+  city: '<circle r="1.8" fill="#7d776c"/>',
+  dot: '<circle r="2.6" fill="#5aa5d8" opacity=".75"/>'
+};
+const PT_KIND = { hub: 'Pricing point', lng: 'LNG export terminal', regas: 'LNG import terminal', store: 'Storage field', xing: 'Border crossing', plant: 'Gas-fired plant', node: 'Interconnect', choke: 'Chokepoint', city: 'City', dot: 'LNG export terminal' };
+function mapSVG(view, o) {
+  o = o || {};
+  const m = MAPS[view];
+  if (!m) return '<p class="note">The map data did not load, so this chart is missing. The scene still plays.</p>';
+  const vb = o.vb || [0, m.y0 || 0, m.w, m.h];
+  let s = `<svg viewBox="${vb.join(' ')}" role="img" aria-label="${esc(o.label || 'Chart of pipelines and terminals')}">`;
+  s += `<rect class="sea" x="${vb[0]}" y="${vb[1]}" width="${vb[2]}" height="${vb[3]}"/><path class="grat" d="${m.grat}"/><path class="land" d="${m.land}" fill-rule="evenodd"/>`;
+  if (m.lakes) s += `<path class="lake" d="${m.lakes}" fill-rule="evenodd"/>`;
+  if (m.borders) s += `<path class="bord" d="${m.borders}"/>`;
+  const hi = o.hi || [], hs = new Set(hi);
+  for (const id in (m.pipes || {})) if (!hs.has(id)) s += `<path class="pipe ${id === 'other' ? 'pipe-o' : ''}" d="${m.pipes[id].d}" data-tip="${esc(m.pipes[id].n)}"/>`;
+  for (const id of hi) { const p = (m.pipes || {})[id]; if (p) s += `<path class="pipe pipe-hi" d="${p.d}" data-tip="${esc(p.n)}"/>${o.flow === false ? '' : `<path class="pipe-flow" d="${p.d}"/>`}`; }
+  const ln = o.lanes || {};
+  for (const id in (m.lanes || {})) if (ln[id]) { const l = m.lanes[id]; s += `<path class="lane lane-${ln[id]}" d="${l.d}" data-tip="${esc(l.n)}: about ${F.n0(l.nm)} nautical miles"/>`; }
+  const sc = vb[2] / m.w * (o.sym || 1.5);
+  const show = o.pts ? new Set(o.pts) : null, em = new Set(o.em || []);
+  for (const id in m.pts) {
+    const p = m.pts[id];
+    if (show && !show.has(id)) continue;
+    if (p.x < vb[0] || p.x > vb[0] + vb[2] || p.y < vb[1] || p.y > vb[1] + vb[3]) continue;
+    const dx = p.l === 'e' ? 9 : p.l === 'w' ? -9 : 0, dy = p.l === 'n' ? -10 : p.l === 's' ? 18 : 4, anc = p.l === 'e' ? 'start' : p.l === 'w' ? 'end' : 'middle';
+    s += `<g class="pt ${p.k}" transform="translate(${p.x} ${p.y}) scale(${sc.toFixed(3)})" data-tip="${esc((p.n || PT_KIND[p.k]) + ' · ' + PT_KIND[p.k] + ' · ' + F.ll(p.lat, p.lon))}">${em.has(id) ? '<circle r="12" fill="none" stroke="#9bd0f5" stroke-width="1.5" opacity=".9"/>' : ''}${PT_SYM[p.k] || PT_SYM.node}<circle class="hit" r="11"/>${p.n ? `<text x="${dx}" y="${dy}" text-anchor="${anc}">${esc(p.n)}</text>` : ''}</g>`;
+  }
+  for (const g of (m.gl || [])) { if (g[3] === 'l') { if (g[1] > vb[1] + 12 && g[1] < vb[1] + vb[3] - 6 && vb[0] === 0) s += `<text class="gl" x="4" y="${g[1] - 3}">${g[2]}</text>`; } else if (g[0] > vb[0] + 20 && g[0] < vb[0] + vb[2] - 20 && Math.abs(vb[1] + vb[3] - m.h) < 1) s += `<text class="gl" x="${g[0] + 3}" y="${m.h - 4}">${g[2]}</text>`; }
+  if (m.kmpx) { const target = vb[2] * 0.16 / m.kmpx; const nice = [10, 20, 25, 50, 100, 200, 250, 500, 1000].reduce((a, b) => Math.abs(b - target) < Math.abs(a - target) ? b : a); const wpx = nice * m.kmpx, x0 = vb[0] + vb[2] - wpx - 16, y0 = vb[1] + 18 * sc; s += `<path d="M${x0} ${y0 - 4 * sc}V${y0}H${x0 + wpx}V${y0 - 4 * sc}" fill="none" stroke="#8a8f93" stroke-width="${1.2 * sc}"/><text class="mapnote" x="${x0 + wpx / 2}" y="${y0 + 11 * sc}" text-anchor="middle" style="font-size:${9 * sc}px">${nice} km</text>`; }
+  return s + '</svg>';
+}
+const KEY_ORDER = ['hub', 'store', 'lng', 'dot', 'regas', 'plant', 'xing', 'node', 'choke', 'city'];
+const KEY_NAME = { hub: 'Pricing point', store: 'Storage field', lng: 'LNG export terminal', dot: 'Other LNG export terminal', regas: 'LNG import terminal', plant: 'Gas-fired plant', xing: 'Border crossing', node: 'Interconnect', choke: 'Shipping chokepoint', city: 'City' };
+function mapKey(view, o) { // legend built from what this particular map shows
+  o = o || {}; const m = MAPS[view]; if (!m) return '';
+  const vb = o.vb || [0, m.y0 || 0, m.w, m.h], show = o.pts ? new Set(o.pts) : null, kinds = new Set();
+  for (const id in m.pts) { const p = m.pts[id]; if (show && !show.has(id)) continue; if (p.x < vb[0] || p.x > vb[0] + vb[2] || p.y < vb[1] || p.y > vb[1] + vb[3]) continue; kinds.add(p.k); }
+  const ic = g => `<svg viewBox="-9 -9 18 18" aria-hidden="true">${g}</svg>`, ln = (cls, w) => `<svg class="ln" viewBox="0 0 28 10" aria-hidden="true"><path class="${cls}" d="M1 5H27"${w ? ` style="stroke-width:${w}"` : ''}/></svg>`;
+  const items = [], pipes = m.pipes || {}, hi = (o.hi || []).filter(id => pipes[id]);
+  if (hi.length) items.push(ln('pipe pipe-hi') + 'Pipeline path used');
+  if (Object.keys(pipes).some(id => hi.indexOf(id) < 0)) items.push(ln('pipe', 1.6) + 'Other gas pipelines');
+  const lanes = new Set(Object.keys(o.lanes || {}).filter(id => (m.lanes || {})[id]).map(id => o.lanes[id]));
+  if (lanes.has('on')) items.push(ln('lane lane-on') + 'Cargo lane used');
+  if (lanes.has('dim')) items.push(ln('lane lane-dim', 1.6) + 'Alternative lane');
+  if (lanes.has('rival')) items.push(ln('lane lane-rival', 1.8) + 'Competing supply lane');
+  for (const k of KEY_ORDER) if (kinds.has(k)) items.push(ic(PT_SYM[k]) + KEY_NAME[k]);
+  if ((o.em || []).some(id => m.pts[id] && (!show || show.has(id)))) items.push(ic('<circle r="7.5" fill="none" stroke="#9bd0f5" stroke-width="1.5"/>') + 'Location in focus');
+  return items.length ? `<ul class="mapkey" aria-label="Map legend">${items.map(t => `<li>${t}</li>`).join('')}</ul>` : '';
+}
+const mapFrame = (view, o, cap) => `<figure class="mapframe" style="margin:0">${mapSVG(view, o)}${mapKey(view, o)}${cap ? `<figcaption class="note" style="padding:6px 4px 0">${cap}</figcaption>` : ''}</figure>`;
+
+/* ---------- charts ---------- */
+function histSVG(o) {
+  const W = 640, H = o.h || 220, L = 10, R = 10, T = 18, B = 30, NB = 34;
+  const all = o.b ? Array.from(o.a).concat(Array.from(o.b)) : Array.from(o.a); all.sort((x, y) => x - y);
+  let lo = quant(all, 0.004), hi = quant(all, 0.996); if (o.lo !== undefined) lo = Math.min(lo, o.lo); if (o.hi !== undefined) hi = Math.max(hi, o.hi);
+  if (hi - lo < 1e-9) { hi = lo + 1; lo -= 1; }
+  const pad = (hi - lo) * 0.04; lo -= pad; hi += pad;
+  const bin = arr => { const c = new Array(NB).fill(0); for (const v of arr) c[clamp(Math.floor((v - lo) / (hi - lo) * NB), 0, NB - 1)]++; return c.map(x => x / arr.length); };
+  const ca = bin(o.a), cb = o.b ? bin(o.b) : null, ma = Math.max.apply(null, ca) || 1, mb = cb ? Math.max.apply(null, cb) : 0, mx = mb > ma * 2.5 ? ma * 2.5 : Math.max(ma, mb);
+  const X = v => L + (v - lo) / (hi - lo) * (W - L - R), Y = f => H - B - f / mx * (H - T - B), bw = (W - L - R) / NB;
+  let s = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.label || 'Distribution of outcomes')}"><path class="ax" d="M${L} ${H - B}H${W - R}"/>`;
+  let step = `M${L} ${H - B}`; ca.forEach((f, i) => { step += `V${Y(f).toFixed(1)}H${(L + (i + 1) * bw).toFixed(1)}`; }); step += `V${H - B}`;
+  s += `<path d="${step}Z" fill="#5aa5d8" opacity=".12"/><path d="${step}" fill="none" stroke="#5aa5d8" stroke-width="2" stroke-linejoin="round"/>`;
+  if (cb) cb.forEach((f, i) => { if (f > 0) { const y = Y(Math.min(f, mx)); s += `<rect x="${(L + i * bw + 1).toFixed(1)}" y="${y.toFixed(1)}" width="${(bw - 2).toFixed(1)}" height="${(H - B - y).toFixed(1)}" rx="1.5" fill="#b38a44"/>`; if (f > mx) s += `<text x="${(L + (i + 0.5) * bw).toFixed(1)}" y="${(y + 13).toFixed(1)}" text-anchor="middle" style="fill:#1a1408;font-weight:700">${Math.round(f * 100)}%</text>`; } });
+  for (let i = 0; i <= 4; i++) { const v = lo + (hi - lo) * i / 4; s += `<text x="${X(v).toFixed(1)}" y="${H - 10}" text-anchor="${i === 0 ? 'start' : i === 4 ? 'end' : 'middle'}">${o.fmt(v)}</text>`; }
+  for (const mk of (o.marks || [])) { if (mk.x < lo || mk.x > hi) continue; const x = X(mk.x).toFixed(1); s += `<path d="M${x} ${T - 4}V${H - B}" stroke="${mk.c || '#ddd5c3'}" stroke-width="1.5" ${mk.dash ? 'stroke-dasharray="4 3"' : ''}/><text x="${x}" y="${T - 7}" dx="${mk.anc === 'start' ? 4 : mk.anc === 'end' ? -4 : 0}" text-anchor="${mk.anc || 'middle'}" style="fill:${mk.c || '#ddd5c3'}">${mk.t}</text>`; }
+  for (let i = 0; i < NB; i++) { const a = lo + (hi - lo) * i / NB, b = a + (hi - lo) / NB; s += `<rect x="${(L + i * bw).toFixed(1)}" y="${T}" width="${bw.toFixed(1)}" height="${H - T - B}" fill="transparent" data-tip="${esc(o.fmt(a) + ' to ' + o.fmt(b) + ': ' + (ca[i] * 100).toFixed(1) + '% of worlds ' + (o.la || 'unhedged') + (cb ? ', ' + (cb[i] * 100).toFixed(1) + '% ' + (o.lb || 'with your hedge') : ''))}"/>`; }
+  s += '</svg>';
+  s += `<div class="legend"><span><i style="background:#5aa5d8"></i>${o.la || 'Unhedged'}</span>${cb ? `<span><i style="background:#b38a44"></i>${o.lb || 'Your hedge'}${mb > mx ? ' (tall bars are cut off and labelled with their share of outcomes)' : ''}</span>` : ''}</div>`;
+  return s;
+}
+function lineSVG(o) {
+  const W = 640, H = o.h || 230, L = 46, R = 14, T = 14, B = 28, n = o.x.length;
+  let lo = Infinity, hi = -Infinity; for (const sr of o.series) for (const v of sr.y) if (v !== null) { lo = Math.min(lo, v); hi = Math.max(hi, v); }
+  if (o.lo !== undefined) lo = Math.min(lo, o.lo); if (o.hi !== undefined) hi = Math.max(hi, o.hi);
+  const pad = (hi - lo) * 0.08 || 1; if (o.lo === undefined) lo -= pad; if (o.hi === undefined) hi += pad;
+  const X = i => L + (n === 1 ? 0.5 : i / (n - 1)) * (W - L - R), Y = v => H - B - (v - lo) / (hi - lo) * (H - T - B);
+  let s = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.label || 'Line chart')}">`;
+  for (let i = 0; i <= 4; i++) { const v = lo + (hi - lo) * i / 4, y = Y(v).toFixed(1); s += `<path class="gr" d="M${L} ${y}H${W - R}"/><text x="${L - 6}" y="${+y + 4}" text-anchor="end">${o.fmt(v)}</text>`; }
+  const every = Math.ceil(n / 12);
+  o.x.forEach((t, i) => { if (i % every === 0) s += `<text x="${X(i).toFixed(1)}" y="${H - 8}" text-anchor="middle">${t}</text>`; });
+  for (const b of (o.bands || [])) s += `<rect x="${L}" y="${Y(b.hi).toFixed(1)}" width="${W - L - R}" height="${(Y(b.lo) - Y(b.hi)).toFixed(1)}" fill="${b.c}" opacity=".1"/><text x="${W - R - 4}" y="${(Y(b.hi) + 12).toFixed(1)}" text-anchor="end" style="fill:${b.c}">${b.t}</text>`;
+  for (const sr of o.series) {
+    let d = '', pen = false; sr.y.forEach((v, i) => { if (v === null) { pen = false; return; } d += (pen ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(v).toFixed(1); pen = true; });
+    s += `<path d="${d}" fill="none" stroke="${sr.c}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" ${sr.dash ? 'stroke-dasharray="5 4"' : ''}/>`;
+    sr.y.forEach((v, i) => { if (v !== null) s += `<circle cx="${X(i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="${sr.dots === false ? 6 : 3.5}" fill="${sr.dots === false ? 'transparent' : sr.c}" stroke="${sr.dots === false ? 'none' : '#17191b'}" stroke-width="1.5" data-tip="${esc(sr.n + ', ' + o.x[i] + ': ' + o.fmt(v))}"/>`; });
+  }
+  s += '</svg>';
+  if (o.series.length > 1) s += `<div class="legend">${o.series.map(sr => `<span><i style="background:${sr.c}"></i>${sr.n}</span>`).join('')}</div>`;
+  return s;
+}
+
+/* ---------- levels and shell ---------- */
+const LV = [], DBG = {};
+const level = def => { LV.push(def); return def; };
+const EMB = {
+  hours: '<circle r="17"/><path d="M0-17v5M17 0h-5M0 17v-5M-17 0h5M0 0l8-7M0 0V-11"/>',
+  vault: '<path d="M-15 18V-4Q-15-18 0-18Q15-18 15-4V18Z"/><path d="M-15 2H15M-15 10H15M0-18V18"/>',
+  lanes: '<path d="M-20 8H20L15 16H-15Z"/><circle cx="-11" cy="2" r="5"/><circle cx="0" cy="2" r="5"/><circle cx="11" cy="2" r="5"/><path d="M-20-14c6-4 10 4 16 0s10 4 16 0"/>',
+  bidweek: '<path d="M0-18V16M-10 16H10M-16-12H16M-16-12l-5 12h10zM16-12l-5 12h10z"/>',
+  pit: '<path d="M-13 10Q-13-14 0-16Q13-14 13 10ZM-17 10H17M0 10v5"/><circle cx="0" cy="17" r="1.5"/>',
+  bank: '<path d="M-18-8L0-18L18-8ZM-16-8V12M-6-8V12M6-8V12M16-8V12M-19 12H19M-19 17H19"/>',
+  ladder: '<path d="M-9-18V18M9-18V18M-9-12H9M-9-4H9M-9 4H9M-9 12H9"/>'
+};
+function windowSVG(emblem, state) {
+  return `<svg viewBox="-27 -27 54 54" aria-hidden="true"><rect x="-26" y="-26" width="52" height="52" fill="${state === 'done' ? '#1b1a14' : '#121416'}" stroke="${state === 'sealed' ? '#3a4045' : '#b38a44'}" stroke-width="1.5"/><g fill="none" stroke="${state === 'sealed' ? '#6a665c' : '#d9b56a'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${emblem}</g></svg>`;
+}
+function totals() { let seals = 0, done = 0, max = 0; for (const lv of LV) { if (lv.soon) continue; const ids = lv.parts ? lv.parts.map(p => lv.id + '-' + p) : [lv.id]; for (const id of ids) { max += 3; const r = S.res[id]; if (r) { seals += r.seals; done++; } } } return { seals, done, max, n: max / 3, avg: done ? Math.round(sum(Object.keys(S.res).map(k => S.res[k].score)) / Object.keys(S.res).length) : 0 }; }
+function lvState(i) { const lv = LV[i]; if (lv.soon) return 'sealed'; const ids = lv.parts ? lv.parts.map(p => lv.id + '-' + p) : [lv.id]; const got = ids.filter(id => S.res[id]); if (got.length === ids.length) return 'done'; if (i === 0 || S.open) return 'open'; const pv = LV[i - 1], pids = pv.parts ? pv.parts.map(p => pv.id + '-' + p) : [pv.id]; return pids.some(id => S.res[id]) ? 'open' : 'sealed'; }
+const lvBest = lv => { const ids = lv.parts ? lv.parts.map(p => lv.id + '-' + p) : [lv.id]; const rs = ids.map(id => S.res[id]).filter(Boolean); return rs.length ? Math.round(sum(rs.map(r => r.score)) / rs.length) : 0; };
+const lvGot = lv => (lv.parts ? lv.parts.filter(p => S.res[lv.id + '-' + p]).length : S.res[lv.id] ? 1 : 0);
+const tileDone = (seals, best) => `<span class="pips">${sealsRow(seals)}</span> ` + (seals > 0 ? `<span class="good">✓ Completed · best ${best}</span>` : `<span class="bad">✗ Below target · best ${best}</span>`);
+const lvSeals = lv => { const ids = lv.parts ? lv.parts.map(p => lv.id + '-' + p) : [lv.id]; const rs = ids.map(id => S.res[id]).filter(Boolean); return rs.length ? Math.round(sum(rs.map(r => r.seals)) / ids.length) : 0; };
+
+const App = { cur: null, st: null };
+App.finish = function (id, score, extra) { const sc = clamp(Math.round(score), 0, 100); const prev = S.res[id]; const rec = Object.assign({ score: sc, seals: sealsFor(sc), first: prev ? prev.first : sc }, extra || {}); if (!prev || sc >= prev.score) S.res[id] = rec; else S.res[id] = Object.assign({}, prev, { last: sc }); saveStore(); };
+App.go = function (name) { if (location.hash.replace('#', '') === name) App.route(); else location.hash = name; };
+App.route = function () { App.askReset = false;
+  const name = (location.hash || '').replace('#', '') || 'home';
+  const lv = LV.find(l => !l.soon && (name === l.id || (l.parts && name.indexOf(l.id + '-') === 0)));
+  if (!lv) { App.cur = null; App.st = null; renderHome(); window.scrollTo(0, 0); return; }
+  const part = lv.parts ? name.slice(lv.id.length + 1) : '';
+  App.cur = lv; App.st = lv.init(part); App.render(); window.scrollTo(0, 0);
+};
+App.render = function () {
+  const lv = App.cur, st = App.st; if (!lv) return renderHome();
+  const steps = lv.steps ? lv.steps(st) : null;
+  const head = `<header class="plate tight"><div class="bar"><div><div class="numeral">Module ${lv.num} · ${lv.book === 1 ? 'Part 1: Physical market' : 'Part 2: Financial market'}</div><h2>${lv.title}</h2><div class="seat">${lv.seatOf ? lv.seatOf(st) : lv.seat}</div></div><div class="row">${lv.parts && st.part ? `<button class="btn iron sm" data-go="${lv.id}">All cases</button>` : ''}<button class="btn iron sm" data-go="home">All modules</button></div></div>${steps ? `<div class="groove"></div><ol class="steps">${steps.list.map((t, i) => { const done = i < steps.at || (i === steps.at && i === steps.list.length - 1); return `<li class="${done ? 'past' : i === steps.at ? 'on' : ''}"${i === steps.at ? ' aria-current="step"' : ''}>${done ? '✓ ' : ''}${t}</li>`; }).join('')}</ol>` : ''}</header>`;
+  $('#app').innerHTML = head + lv.view(st);
+};
+function renderHome() {
+  const t = totals();
+  const win = (lv, i) => { const stt = lvState(i), n = lvSeals(lv); return `<button class="win" data-go="${lv.id}" ${stt === 'sealed' ? 'disabled' : ''} aria-label="Module ${lv.num}, ${lv.title}${stt === 'sealed' ? ', locked' : ''}">${windowSVG(EMB[lv.emb], stt)}<span><span class="win-n">Module ${lv.num}</span><span class="win-t" style="display:block">${lv.title}</span><span class="win-s" style="display:block">${lv.sum}</span><span class="win-st">${lv.soon ? '<span class="todo">○ In progress</span>' : stt === 'sealed' ? '<span class="todo">○ Locked: finish the module before it</span>' : stt === 'done' ? tileDone(n, lvBest(lv)) : `<span class="todo">○ ${lv.parts && lvGot(lv) ? lvGot(lv) + ' of ' + lv.parts.length + ' cases completed' : 'To do'}</span>`}</span></span></button>`; };
+  const b1 = LV.map((lv, i) => lv.book === 1 ? win(lv, i) : '').join(''), b2 = LV.map((lv, i) => lv.book === 2 ? win(lv, i) : '').join('');
+  $('#app').innerHTML = `
+  <header class="plate"><div class="mast">
+    <div><h1>SCG Natural Gas Market Training</h1><div class="sub">Seven interactive modules: the physical market first, then the financial market built on it</div></div>
+    <div class="reliq"><dl><dt>Exercises completed</dt><dd class="${t.done === t.n ? 'good' : 'todo'}">${t.done} of ${t.n}</dd><dt>Average score</dt><dd>${t.done ? t.avg : 'n/a'}</dd><dt><label for="seed">Class code</label></dt><dd><input id="seed" maxlength="10" value="${esc(S.seed)}" autocomplete="off" spellcheck="false"></dd></dl><div class="row" style="margin-top:8px;justify-content:flex-end">${t.done ? `<button class="btn iron sm" data-nav="reset">${App.askReset ? 'Click again to clear' : 'Clear scores'}</button>` : ''}<button class="btn iron sm" data-nav="open">${S.open ? 'Lock later modules' : 'Unlock all modules'}</button></div></div>
+  </div></header>
+  <div class="split">
+    ${plate('The four trades on the map', mapFrame('na', { hi: ['foothills', 'gtn', 'pge', 'mvp', 'epng', 'nbaja', 'rosarito'], pts: ['aeco', 'malin', 'wildgoose', 'pge', 'waha', 'eca', 'cameron', 'egs', 'st165'], sym: 2.3, label: 'North America: pipelines, hubs, storage and LNG terminals' }, 'Highlighted lines are the paths used in the modules: Alberta gas on Foothills and GTN to Malin and Wild Goose; Permian gas west to Costa Azul; Marcellus gas on Mountain Valley to Transco Zone 5. Hover any mark for its name and coordinates.'))}
+    <div class="stack">
+      ${plate('LNG shipping lanes', mapFrame('world', { lanes: { eca_tokyo: 'on', la_gate: 'on', la_tokyo: 'dim', rl_tokyo: 'rival', rl_gate: 'rival', nws_tokyo: 'rival' }, sym: 2.5, pts: ['eca', 'cameron', 'raslaffan', 'nws', 'gate', 'tokyo', 'hormuz', 'sabine', 'plaq', 'corpus', 'freeport', 'lngcanada', 'gorgon', 'wheatstone', 'ichthys', 'gladstone'], label: 'World: LNG sailing lanes' }, 'Blue: cargoes from Costa Azul and Louisiana. Red: competing cargoes from Ras Laffan and the North West Shelf.'))}
+      ${plate('How it works', `<p>Seven modules, each played from a different seat in the market. Part 1 covers the physical market: scheduling a gas day, managing storage through a winter, routing LNG cargoes and brokering bidweek. Part 2 covers the financial market built on it: making prices on the screen, lending against reserves, and hedging: whether to hedge, when, and with which instrument.</p><p class="note">Each module is scored out of 100. Everyone who enters the same class code gets the same weather, outages and settlements, so a class can compare decisions on equal terms.</p>`)}
+    </div>
+  </div>
+  <section class="book"><header><h2>Part 1: Physical market</h2><span>Scheduling, storage, shipping and price formation</span></header><div class="windows">${b1}</div></section>
+  <section class="book"><header><h2>Part 2: Financial market</h2><span>Liquidity, lending and hedging</span></header><div class="windows">${b2}</div></section>
+  ${plate('Market participants', `<div class="cast">
+    <div><b>Operations</b><span>Schedulers nominate gas onto pipelines before each cycle closes and manage what the pipeline confirms. Module 1.</span></div>
+    <div><b>Storage operators and holders</b><span>Hold inventory for winter. A field's deliverability falls as it empties. Module 2.</span></div>
+    <div><b>Trading houses</b><span>Do not produce gas. They move it to where and when it is worth more. Module 3.</span></div>
+    <div><b>Brokers</b><span>Never take title. They match buyers and sellers anonymously and earn a commission. Module 4.</span></div>
+    <div><b>Market makers</b><span>Quote a bid and an offer on the screen and earn the spread for providing liquidity. Module 5.</span></div>
+    <div><b>Investment banks</b><span>Lend against reserves, require hedges, and write swaps for producers who cannot post margin. Module 6.</span></div>
+  </div>`)}
+  <footer class="plate tight"><p class="note"><b class="gilt">Sources and method.</b> Coastlines, borders and lakes: Natural Earth. United States pipelines: U.S. EIA interstate and intrastate pipeline layer. Canadian and Mexican pipelines and LNG terminals: Global Energy Monitor (CC BY 4.0). Storage fields: EIA and Canadian regulator records. Mountain Valley, MVP Southgate and the T15 lateral are traced from public route descriptions and are approximate. Sailing lanes are indicative great-circle legs through the usual straits; distances are measured along them. All prices, orders and outcomes in the modules are invented for teaching. Market backdrop as of late November 2026.</p></footer>`;
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click', e => {
+  const go = e.target.closest('[data-go]'); if (go && !go.disabled) { App.go(go.dataset.go); return; }
+  const nav = e.target.closest('[data-nav]'); if (nav) { if (nav.dataset.nav === 'open') { S.open = !S.open; App.askReset = false; saveStore(); renderHome(); } else if (nav.dataset.nav === 'reset') { if (App.askReset) { S.res = {}; App.askReset = false; saveStore(); } else App.askReset = true; renderHome(); } return; }
+  const a = e.target.closest('[data-a]'); if (!a || a.disabled || !App.cur) return;
+  const st = App.st, act = a.dataset.a;
+  if (act === 'set') { const v = a.dataset.v; st.v[a.dataset.k] = (v !== '' && !isNaN(v)) ? +v : v; if (App.cur.onSet) App.cur.onSet(st, a.dataset.k); App.render(); return; }
+  if (App.cur.on(st, act, a) !== false) App.render();
+});
+document.addEventListener('input', e => {
+  const el = e.target;
+  if (el.id === 'seed') { S.seed = (el.value || 'CLASS1').replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, 10) || 'CLASS1'; saveStore(); return; }
+  if (el.type !== 'range' || !App.cur) return;
+  const st = App.st, k = el.dataset.k; st.v[k] = +el.value;
+  const out = document.getElementById('o-' + k); if (out && SLFMT[k]) out.innerHTML = SLFMT[k](+el.value);
+  const patch = App.cur.live ? App.cur.live(st, k) : null;
+  if (patch) for (const id in patch) { const t = document.getElementById(id); if (t) t.innerHTML = patch[id]; }
+});
+const tipEl = () => $('#tip');
+document.addEventListener('pointermove', e => { const t = e.target.closest && e.target.closest('[data-tip]'), tip = tipEl(); if (!tip) return; if (!t) { tip.style.display = 'none'; return; } tip.textContent = t.dataset.tip; tip.style.display = 'block'; const w = tip.offsetWidth, h = tip.offsetHeight; tip.style.left = clamp(e.clientX + 14, 4, window.innerWidth - w - 4) + 'px'; tip.style.top = (e.clientY + h + 22 > window.innerHeight ? e.clientY - h - 12 : e.clientY + 16) + 'px'; });
+window.addEventListener('hashchange', () => App.route());
+document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[role=button][data-a]')) { e.preventDefault(); e.target.click(); } });
+function boot(d) { loadStore(); if (d && d.res && typeof d.res === 'object') { S.res = d.res; if (d.seed) S.seed = d.seed; S.open = !!d.open; } App.route(); }
+
+/* ================= PART 1: PHYSICAL MARKET ================= */
+
+/* ---------- I. The Hours: nominations and flows ---------- */
+(function () {
+  const C = { f: 2.10, it: 2.45, m: 3.05, s: 3.20 };
+  const NAMES = { f: 'Firm, AECO gas on GTN', it: 'Interruptible, extra AECO gas on GTN', m: 'Spot purchase at Malin', s: 'Withdrawal from Wild Goose', c: 'Spot purchase at the Citygate' };
+  const dth = x => F.n0(x) + ' Dth';
+  function stack(act, caps, pm, pc) { // cheapest way to meet act exactly
+    const src = [[C.f, caps.f], [C.it, caps.it], [Math.min(C.m, pm), 30000], [C.s, 40000], [pc, 40000]].sort((a, b) => a[0] - b[0]);
+    let left = act, cost = 0; for (const [p, cap] of src) { const q = Math.min(left, cap); cost += q * p; left -= q; } return cost + left * pc * 1.1;
+  }
+  level({
+    id: 'hours', num: '1', book: 1, emb: 'hours', title: 'Nominations and scheduling',
+    sum: 'Schedule Alberta gas to California through the nomination cycles.',
+    seat: 'Your role: gas scheduler at Meridian Energy Trading, moving gas from AECO to PG&E Citygate.',
+    init() {
+      const r = rng(seedFor('hours')), cold = r() < 0.62, ev = r() < 0.5 ? 'gtn' : 'aeco';
+      const fc1 = cold ? 134000 : 108000, act = Math.round(fc1 * (1 + (r() - 0.5) * 0.05) / 500) * 500;
+      return { step: 0, cold, ev, fc0: 120000, fc1, act, pm: cold ? 3.60 : 2.85, pc: cold ? 4.10 : 2.95, v: { f: 80000, it: 20000, m: 10000, s: 10000 } };
+    },
+    steps: st => ({ list: ['Timely cycle', 'Evening cycle', 'Settlement'], at: st.step }),
+    read0(st) { const v = st.v, tot = v.f + v.it + v.m + v.s, gap = tot - st.fc0, cost = v.f * C.f + v.it * C.it + v.m * C.m + v.s * C.s;
+      return kv([['Nominated', dth(tot), 'forecast burn ' + dth(st.fc0)], ['Against forecast', (gap >= 0 ? '+' : '−') + F.n0(Math.abs(gap)), gap < -6000 ? 'short of the forecast' : gap > 6000 ? 'long of the forecast' : 'close to the forecast'], ['Supply cost', F.usd(cost), 'at ' + F.p2(cost / Math.max(tot, 1)) + ' average']]); },
+    read1(st) { const v = st.v, tot = v.f2 + v.it2 + v.m2 + v.s2 + v.c2, gap = tot - st.fc1, cost = v.f2 * C.f + v.it2 * C.it + v.m * C.m + Math.max(0, v.m2 - v.m) * st.pm + v.s2 * C.s + v.c2 * st.pc;
+      return kv([['Scheduled for flow', dth(tot), 'revised forecast ' + dth(st.fc1)], ['Against forecast', (gap >= 0 ? '+' : '−') + F.n0(Math.abs(gap)), Math.abs(gap) <= 0.05 * st.fc1 ? 'inside the 5% tolerance' : 'outside the 5% tolerance', Math.abs(gap) > 0.05 * st.fc1 ? 'bad' : 'good'], ['Supply cost', F.usd(cost), '']]); },
+    live(st) { return st.step === 0 ? { 'h-read': this.read0(st) } : { 'h-read': this.read1(st) }; },
+    view(st) {
+      const map = mapFrame('north', { hi: ['foothills', 'gtn', 'pge'], pts: ['aeco', 'kingsgate', 'stanfield', 'malin', 'wildgoose', 'pge', 'calgary', 'spokane', 'portland', 'sacramento'], em: st.step === 1 && st.ev === 'gtn' ? ['stanfield'] : st.step === 1 ? ['kingsgate'] : [], label: 'Path from Alberta to California' }, 'The path: gas bought at AECO leaves Alberta on NGTL and Foothills, crosses the border at Kingsgate, moves on GTN to Malin, then on PG&E\'s backbone south past Wild Goose to the Citygate.');
+      const cycles = ledger(['Cycle', 'Nominations due', 'Gas flows', 'Can bump interruptible'], [['Timely', '1:00 p.m., day before', '9:00 a.m.', 'n/a'], ['Evening', '6:00 p.m., day before', '9:00 a.m.', 'yes'], ['Intraday 1', '10:00 a.m.', '2:00 p.m.', 'yes'], ['Intraday 2', '2:30 p.m.', '6:00 p.m.', 'yes'], ['Intraday 3', '7:00 p.m.', '10:00 p.m.', 'no']]);
+      const v = st.v, n = k => F.n0(k) + ' Dth';
+      if (st.step === 0) return `<div class="split"><div class="stack">${plate('Tomorrow, 9:00 a.m. to 9:00 a.m. Central', `<div class="slips">${slip('LOAD', 'Your customer, a fleet of gas-fired plants behind the PG&E Citygate, expects to burn <span class="num">120,000 Dth</span> tomorrow. A cold front may arrive early; the desk meteorologist puts the odds above 50%.')}${slip('RULE', 'A firm nomination is honoured up to your contract quantity. An interruptible one flows only if space is left, and is cut first.')}${slip('RULE', 'Wild Goose wants notice: after the Timely cycle you can move your withdrawal by no more than 10,000 Dth.')}</div>`)}${plate('Nomination cycles', cycles + '<p class="note" style="margin-top:8px">All times Central. One dekatherm (Dth) is one MMBtu. An intraday change only reaches the hours left in the day.</p>')}</div>
+        <div class="stack">${plate('The path', map)}${plate('Timely nominations, due 1:00 p.m.', slider('f', NAMES.f + ' <span class="small num">$2.10</span>', 0, 80000, 1000, v.f, n, 'Your firm path: 80,000 Dth a day on GTN and the Redwood path.') + slider('it', NAMES.it + ' <span class="small num">$2.45</span>', 0, 30000, 1000, v.it, n, 'Cheap, and first to be cut.') + slider('m', NAMES.m + ' <span class="small num">$3.05</span>', 0, 30000, 1000, v.m, n, 'A firm purchase at today\'s price. You can add to it this evening at the evening price, but not cancel it.') + slider('s', NAMES.s + ' <span class="small num">$3.20</span>', 0, 40000, 1000, v.s, n, 'Inventory you may need later in the winter.') + `<div id="h-read" style="margin:12px 0">${this.read0(st)}</div><div class="row">${btn('Submit Timely nominations', 'timely')}</div>`)}</div></div>`;
+      if (st.step === 1) {
+        const sc = st.sched, evt = st.ev === 'gtn'
+          ? slip('NOTICE', 'GTN posts an unplanned compressor outage south of Stanfield. Capacity through the constraint is reduced. <b>Interruptible is cut to zero. Firm is scheduled pro rata at 90%.</b>')
+          : slip('NOTICE', 'Freeze-offs in Alberta. Your supplier confirms only 85% of what you nominated at Kingsgate. <b>The pipeline schedules the lesser of nominated and confirmed.</b>');
+        const wx = st.cold ? slip('WEATHER', `The front arrives early. Revised burn <span class="num">${F.n0(st.fc1)} Dth</span>. PG&E calls a <b>low-inventory flow order</b>: tomorrow, deliveries more than 5% short of burn pay $5.00 per Dth on top of the cash-out. Malin is now <span class="num">${F.p2(st.pm)}</span>, the Citygate <span class="num">${F.p2(st.pc)}</span>.`)
+          : slip('WEATHER', `The front stalls offshore. Revised burn <span class="num">${F.n0(st.fc1)} Dth</span>. With the system packed, PG&E calls a <b>high-inventory flow order</b>: deliveries more than 5% over burn pay $5.00 per Dth. Malin is now <span class="num">${F.p2(st.pm)}</span>, the Citygate <span class="num">${F.p2(st.pc)}</span>.`);
+        const cap = st.cap, smin = Math.max(0, st.v.s - 10000), smax = Math.min(40000, st.v.s + 10000);
+        return `<div class="split"><div class="stack">${plate('Scheduled quantities, posted 5:00 p.m.', `<div class="slips">${evt}${wx}</div><div style="margin-top:14px">${ledger(['Source', 'Nominated', 'Scheduled'], [[NAMES.f, F.n0(v.f), F.n0(sc.f)], [NAMES.it, F.n0(v.it), F.n0(sc.it)], [NAMES.m, F.n0(v.m), F.n0(sc.m)], [NAMES.s, F.n0(v.s), F.n0(sc.s)], ['Total', F.n0(v.f + v.it + v.m + v.s), F.n0(sc.f + sc.it + sc.m + sc.s)]], 4)}</div>`)}${plate('The path', map)}</div>
+        <div class="stack">${plate('Evening nominations, due 6:00 p.m.', slider('f2', NAMES.f + ' <span class="small num">$2.10</span>', 0, cap.f, 500, v.f2, n, 'The most the pipeline will now schedule: ' + F.n0(cap.f) + '.') + (cap.it ? slider('it2', NAMES.it + ' <span class="small num">$2.45</span>', 0, cap.it, 500, v.it2, n) : '<p class="note">Interruptible service is shut for the day.</p>') + slider('m2', NAMES.m + ` <span class="small num">${F.p2(st.pm)}</span>`, v.m, 30000, 500, v.m2, n, v.m ? `The ${F.n0(v.m)} Dth you bought before Timely is a firm purchase at ${F.p2(C.m)} and stays in. Anything you add costs ${F.p2(st.pm)}.` : `Bought now, at tonight's price.`) + slider('s2', NAMES.s + ' <span class="small num">$3.20</span>', smin, smax, 500, v.s2, n, 'Within 10,000 of your Timely withdrawal.') + slider('c2', NAMES.c + ` <span class="small num">${F.p2(st.pc)}</span>`, 0, 40000, 500, v.c2, n) + `<div id="h-read" style="margin:12px 0">${this.read1(st)}</div><div class="row">${btn('Submit Evening nominations', 'evening')}</div>`)}</div></div>`;
+      }
+      const R = st.R, row = k => [NAMES[k], F.n0(R.q[k]), F.p2(R.p[k]), F.usd(R.q[k] * R.p[k])], rows = [row('f'), row('it'), [NAMES.m + ', bought before Timely', F.n0(R.mT), F.p2(C.m), F.usd(R.mT * C.m)]];
+      if (R.mE > 0) rows.push([NAMES.m + ', added at Evening', F.n0(R.mE), F.p2(R.p.m), F.usd(R.mE * R.p.m)]); rows.push(row('s'), row('c'));
+      rows.push(['Imbalance cash-out', (R.imb >= 0 ? '+' : '−') + F.n0(Math.abs(R.imb)), R.imb < 0 ? '110% of index' : '70% of index', F.usd(R.cash)]); rows.push(['Flow-order charge', R.over ? F.n0(R.over) : '0', '$5.00', F.usd(R.pen)]); rows.push(['Cost to serve', '', '', F.usd(R.cost)]);
+      return `<div class="stack">${plate('Settlement', verdict(R.score, R.pen > 0 ? 'Flow-order charge incurred.' : Math.abs(R.imb) <= 0.02 * st.act ? 'Balanced within 2%.' : 'Load served, with an imbalance.', `<p>Actual burn was <span class="num">${F.n0(st.act)} Dth</span>. You delivered <span class="num">${F.n0(R.D)}</span>, an imbalance of <span class="num">${(R.imb >= 0 ? '+' : '−') + F.n0(Math.abs(R.imb))}</span> (${(Math.abs(R.imb) / st.act * 100).toFixed(1)}%). With the outage and the weather known in advance, the day could have been served for <span class="num">${F.usd(R.best)}</span>; you paid <span class="num">${F.usd(R.cost)}</span>.</p>`, R.pen > 0 ? 'bad' : 'good'))}
+        <div class="cols">${plate('Cost breakdown', ledger(['Source', 'Dth', 'Price', 'Cost'], rows, rows.length - 1))}${plate('Key points', `<div class="lesson"><ul class="plain"><li>The gas day runs 9:00 a.m. to 9:00 a.m. Central, and the deadlines fall before you know the weather. Scheduling is a forecast you can be charged for.</li><li>Firm and interruptible are different goods. The cheap interruptible nomination was worth nothing the moment the system tightened.</li><li>What you nominate is a request. What the pipeline confirms and schedules is what flows, and it is the lesser of what each side of the meter agrees to.</li><li>Imbalances are settled in money, and a flow order sets which direction is punished: short when the system is drained, long when it is packed.</li><li>Storage near the load is the one supply that needs no upstream confirmation. That is the next module.</li></ul></div><div class="row" style="margin-top:14px">${btn('Play again', 'again', { cls: 'iron' })}<button class="btn" data-go="home">All modules</button></div>`)}</div></div>`;
+    },
+    on(st, act) {
+      const v = st.v;
+      if (act === 'timely') {
+        const sc = st.ev === 'gtn' ? { f: Math.round(v.f * 0.9 / 500) * 500, it: 0 } : { f: Math.round(v.f * 0.85 / 500) * 500, it: Math.round(v.it * 0.85 / 500) * 500 };
+        sc.m = v.m; sc.s = v.s; st.sched = sc; st.cap = st.ev === 'gtn' ? { f: 72000, it: 0 } : { f: 68000, it: 25500 };
+        v.f2 = sc.f; v.it2 = sc.it; v.m2 = sc.m; v.s2 = sc.s; v.c2 = 0; st.step = 1;
+      } else if (act === 'evening') {
+        const q = { f: v.f2, it: st.cap.it ? v.it2 : 0, m: Math.max(v.m, v.m2), s: v.s2, c: v.c2 }, p = { f: C.f, it: C.it, m: st.pm, s: C.s, c: st.pc };
+        const mT = v.m, mE = Math.max(0, v.m2 - v.m); const D = q.f + q.it + q.m + q.s + q.c, imb = D - st.act, tol = 0.05 * st.act; let cost = 0; for (const k in q) if (k !== 'm') cost += q[k] * p[k]; cost += mT * C.m + mE * st.pm;
+        const cash = imb < 0 ? -imb * st.pc * 1.1 : -imb * st.pc * 0.7; let over = 0;
+        if (st.cold && imb < -tol) over = -imb - tol; if (!st.cold && imb > tol) over = imb - tol;
+        const pen = over * 5; cost += cash + pen; const best = stack(st.act, st.cap, st.pm, st.pc);
+        let score = 100 - 500 * (cost - best) / best; if (pen > 0) score = Math.min(score, 55);
+        st.R = { q, p, mT, mE, D, imb, cash, over, pen, cost, best, score: clamp(score, 0, 100) }; st.step = 2; App.finish('hours', st.R.score);
+      } else if (act === 'again') { App.st = this.init(); }
+    }
+  });
+})();
+
+/* ---------- II. The Vault: storage inventory ---------- */
+(function () {
+  const CAP = 12, PIPE = 0.22, WACOG = 3.55, SALV = 3.10, CURT = 40;
+  const MO = [['November', 30], ['December', 31], ['January', 31], ['February', 28], ['March', 31]];
+  const DEM = [[4.6, 5.4, 6.2], [6.8, 7.8, 8.9], [7.9, 9.2, 10.6], [6.9, 8.0, 9.4], [5.2, 6.0, 6.9]];
+  const PEAK = [[0.24, 0.28, 0.32], [0.31, 0.35, 0.39], [0.34, 0.39, 0.42], [0.31, 0.35, 0.38], [0.26, 0.29, 0.33]];
+  const PX = [[3.40, 3.90, 4.60], [3.60, 4.35, 5.60], [3.70, 4.65, 7.50], [3.50, 4.50, 6.80], [3.00, 3.95, 4.80]];
+  const WX = ['mild', 'normal', 'bitter'];
+  const rate = frac => (frac >= 0.5 ? 0.20 : frac >= 0.3 ? 0.16 : frac >= 0.15 ? 0.11 : 0.06);
+  const r2 = x => Math.round(x * 100) / 100;
+  function month(inv, m, w, W) { // returns the month's accounting for withdrawal W (already clamped)
+    const d = MO[m][1], dem = DEM[m][w], pipe = PIPE * d, short = Math.max(0, dem - W - pipe), buy = dem - W - short;
+    const need = PEAK[m][w] - PIPE, avail = rate((inv - W / 2) / CAP + 1e-9), gap = need - avail, pk = gap > 1e-6 ? gap * 3 : 0;
+    return { buy, short, pk, cost: (buy * PX[m][w] + (short + pk) * CURT) * 1e6, inv: inv - W };
+  }
+  function guide(m) { // inventory needed at the start of month m to get through a bitter rest of winter with every peak day covered
+    if (m > 4) return 0; const d = MO[m][1], wmin = Math.max(0, DEM[m][2] - PIPE * d), need = PEAK[m][2] - PIPE, fr = need <= 0.06 + 1e-6 ? 0 : need <= 0.11 + 1e-6 ? 0.15 : need <= 0.16 + 1e-6 ? 0.3 : 0.5;
+    return r2(Math.max(fr * CAP + wmin / 2, wmin + guide(m + 1)));
+  }
+  function bounds(inv, m, w) { const d = MO[m][1], dem = DEM[m][w]; const hi = Math.max(0, Math.min(inv, rate(inv / CAP) * d, dem)); const lo = Math.min(hi, Math.max(0, dem - PIPE * d)); return [r2(lo), r2(hi)]; }
+  function optimum(wx) { // perfect-foresight plan over fill level and monthly withdrawals
+    const G = 0.05, N = Math.round(CAP / G); let best = null;
+    for (let fill = 6; fill <= CAP + 1e-9; fill += 0.5) {
+      let val = new Float64Array(N + 1); for (let i = 0; i <= N; i++) val[i] = -i * G * SALV * 1e6;
+      const pol = [];
+      for (let m = 4; m >= 0; m--) {
+        const nv = new Float64Array(N + 1), pm = new Float64Array(N + 1);
+        for (let i = 0; i <= N; i++) { const inv = i * G, [lo, hi] = bounds(inv, m, wx[m]); let bc = Infinity, bw = lo;
+          for (let W = lo; W <= hi + 1e-9; W += G) { const a = month(inv, m, wx[m], W), j = clamp(Math.round(a.inv / G), 0, N), c = a.cost + val[j]; if (c < bc) { bc = c; bw = W; } }
+          nv[i] = bc; pm[i] = bw; }
+        val = nv; pol[m] = pm;
+      }
+      const i0 = Math.round(fill / G), tot = fill * WACOG * 1e6 + val[i0];
+      if (!best || tot < best.cost) { const path = [fill]; let inv = fill; for (let m = 0; m < 5; m++) { const W = pol[m][clamp(Math.round(inv / G), 0, N)]; inv = Math.max(0, r2(inv - W)); path.push(inv); } best = { cost: tot, fill, path }; }
+    }
+    return best;
+  }
+  function gauge(inv) {
+    const H = 250, y = v => 266 - v / CAP * H, f = inv / CAP, rt = rate(f);
+    const band = (lo, hi, t) => `<path d="M150 ${y(lo * CAP)}H166M150 ${y(hi * CAP)}H166" stroke="#7d776c"/><text x="170" y="${(y(lo * CAP) + y(hi * CAP)) / 2 + 4}" style="font:11px var(--f-ledger);fill:${rt === t ? '#d9b56a' : '#7d776c'}">${(t * 1000).toFixed(0)} MMcf/d</text>`;
+    return `<svg class="gauge" viewBox="0 0 250 290" style="max-width:300px" role="img" aria-label="Storage inventory gauge"><path d="M30 270V60Q30 12 90 12Q150 12 150 60V270Z" fill="#0d0f10" stroke="#000" stroke-width="6"/><path d="M30 270V60Q30 12 90 12Q150 12 150 60V270Z" fill="none" stroke="#77715f" stroke-width="3"/>
+      <clipPath id="vg"><path d="M34 266V60Q34 16 90 16Q146 16 146 60V266Z"/></clipPath><rect x="30" y="${y(inv)}" width="124" height="${266 - y(inv)}" fill="#3f7fae" clip-path="url(#vg)"/><rect x="30" y="${y(inv)}" width="124" height="3" fill="#9bd0f5" clip-path="url(#vg)"/>
+      <path d="M34 266H146" stroke="#000" stroke-width="2"/>${band(0.5, 1, 0.20)}${band(0.3, 0.5, 0.16)}${band(0.15, 0.3, 0.11)}${band(0, 0.15, 0.06)}
+      <text x="90" y="${Math.min(250, y(inv) + 22)}" text-anchor="middle" style="font:700 17px var(--f-ledger);fill:#fff">${inv.toFixed(2)} Bcf</text><text x="90" y="284" text-anchor="middle" style="font:10px var(--f-ledger);fill:#7d776c">cushion gas: never withdrawn</text></svg>`;
+  }
+  DBG.vault = { month, bounds, optimum, rate, guide, MO, DEM, PEAK, PX, CAP, WACOG, SALV };
+  level({
+    id: 'vault', num: '2', book: 1, emb: 'vault', title: 'Storage inventory',
+    sum: 'Manage a Sacramento Valley storage position through one winter.',
+    seat: 'Your role: storage planner holding 12 Bcf of firm capacity at Wild Goose for a Northern California utility.',
+    init() { const r = rng(seedFor('vault')); const wx = MO.map(() => pick(r, [0.27, 0.46, 0.27])); if (wx[1] !== 2 && wx[2] !== 2 && wx[3] !== 2) wx[3] = 2; return { step: 0, wx, v: { fill: 10, W: 0 }, inv: 0, log: [], cost: 0 }; },
+    steps: st => ({ list: ['Fill by November'].concat(MO.map(m => m[0])).concat(['Result']), at: st.step }),
+    read(st) { const m = st.step - 1, w = st.wx[m], a = month(st.inv, m, w, st.v.W); const need = PEAK[m][w] - PIPE, avail = rate((st.inv - st.v.W / 2) / CAP);
+      return kv([['Bought on the pipe', a.buy.toFixed(2) + ' Bcf', 'at ' + F.p2(PX[m][w]) + ' is ' + F.usd(a.buy * PX[m][w] * 1e6)], ['Peak-day cover', (avail * 1000).toFixed(0) + ' of ' + (need * 1000).toFixed(0) + ' MMcf/d', a.pk > 0 ? 'the coldest days go short' : 'covered', a.pk > 0 ? 'bad' : 'good'], ['Remaining inventory', a.inv.toFixed(2) + ' Bcf', m < 4 ? (a.inv < guide(m + 1) - 1e-9 ? 'below the ' + guide(m + 1).toFixed(2) + ' Bcf a bitter rest of winter needs' : 'covers a bitter rest of winter, which needs ' + guide(m + 1).toFixed(2) + ' Bcf') : F.pct(a.inv / CAP) + ' full']]); },
+    live(st, k) { if (st.step === 0) return { 'v-fill': kv([['Gas in the ground', st.v.fill.toFixed(1) + ' Bcf', F.pct(st.v.fill / CAP) + ' full'], ['Cost of the fill', F.usd(st.v.fill * WACOG * 1e6), '$3.55 per MMBtu injected and carried']]) }; return { 'v-read': this.read(st), 'v-gauge': gauge(st.inv - st.v.W) }; },
+    view(st) {
+      const ratchets = ledger(['Inventory', 'Most you can withdraw'], [['Above 50% full', '200 MMcf/d'], ['30% to 50%', '160 MMcf/d'], ['15% to 30%', '110 MMcf/d'], ['Below 15%', '60 MMcf/d']]);
+      const map = mapFrame('north', { vb: [0, 560, 420, 330], hi: ['pge'], pts: ['malin', 'wildgoose', 'lodi', 'pge', 'sacramento', 'reno'], em: ['wildgoose'], sym: 0.9, label: 'Northern California: Wild Goose and the PG&E backbone' }, 'Wild Goose sits in Butte County on PG&E\'s backbone, north of Sacramento. The whole field holds 75 Bcf of working gas; you hold 12.');
+      if (st.step === 0) return `<div class="split"><div class="stack">${plate('Location', map)}${plate('Ratchets', ratchets + '<p class="note" style="margin-top:8px">A reservoir pushes gas out with its own pressure. As it empties the pressure falls, and so does what it can deliver in a day.</p>')}</div>
+        <div class="stack">${plate('April: the injection season opens', `<div class="slips">${slip('STRIP', 'Summer gas at the Citygate averages <span class="num">$3.30</span>. Injection fuel and fees add <span class="num">$0.10</span>, carrying the inventory to winter another <span class="num">$0.15</span>. The winter strip runs from <span class="num">$3.90</span> in November to <span class="num">$4.65</span> in January.')}${slip('CAPACITY', 'Your pipeline capacity delivers at most <span class="num">220 MMcf/d</span>. A normal January peak day needs <span class="num">390</span>. A bitter one needs <span class="num">420</span>. Storage has to cover the difference.')}${slip('PLANNING', 'A bitter winter from start to finish needs <span class="num">' + guide(0).toFixed(1) + ' Bcf</span> in storage on November 1. Each month the readout shows what a bitter rest of winter would still need.')}${slip('RISK', 'Gas left over in spring is worth about <span class="num">$3.10</span>. Fill too little and you buy winter gas at spot prices. Fill too much and you carry unsold gas into spring.')}</div>` + slider('fill', 'Inventory on November 1', 6, 12, 0.5, st.v.fill, x => x.toFixed(1) + ' Bcf') + `<div id="v-fill" style="margin:12px 0">${this.live(st)['v-fill']}</div><div class="row">${btn('Confirm fill and start winter', 'fill')}</div>`)}</div></div>`;
+      if (st.step <= 5) {
+        const m = st.step - 1, w = st.wx[m], [lo, hi] = bounds(st.inv, m, w), d = MO[m][1];
+        return `<div class="split"><div class="stack">${plate('Inventory', `<div id="v-gauge">${gauge(st.inv - st.v.W)}</div>`)}${plate('Ratchets', ratchets)}</div>
+          <div class="stack">${plate(MO[m][0] + ': ' + WX[w], `<div class="slips">${slip('WEATHER', `${MO[m][0]} runs <b>${WX[w]}</b>. Send-out for the month is <span class="num">${DEM[m][w].toFixed(1)} Bcf</span>; the coldest days reach <span class="num">${(PEAK[m][w] * 1000).toFixed(0)} MMcf/d</span>.`)}${slip('MARKET', `Gas on the pipe costs <span class="num">${F.p2(PX[m][w])}</span> this month. The pipe can bring <span class="num">${(PIPE * d).toFixed(2)} Bcf</span> at most, so at least <span class="num">${lo.toFixed(2)} Bcf</span> must come from storage.`)}</div>` + (hi - lo > 0.049 ? slider('W', 'Withdraw this month', lo, hi, 0.05, st.v.W, x => x.toFixed(2) + ' Bcf', 'Each unit withdrawn avoids a purchase at this month\'s price, and is no longer available for later months.') : `<p class="note" style="margin-top:12px">No choice this month: storage can deliver <span class="num">${hi.toFixed(2)} Bcf</span>.</p>`) + `<div id="v-read" style="margin:12px 0">${this.read(st)}</div><div class="row">${btn('Close the month', 'month')}</div>`)}
+          ${st.log.length ? plate('Winter to date', ledger(['Month', 'Weather', 'Withdrawn', 'Bought', 'Curtailed', 'Cost'], st.log.map(l => [l.n, l.w, l.W.toFixed(2), l.buy.toFixed(2), (l.short + l.pk) > 0 ? '<span class="bad">' + (l.short + l.pk).toFixed(2) + '</span>' : '0', F.usd(l.cost)]))) : ''}</div></div>`;
+      }
+      const R = st.R, xs = ['Nov 1', 'Dec 1', 'Jan 1', 'Feb 1', 'Mar 1', 'Apr 1'];
+      return `<div class="stack">${plate('Result', verdict(R.score, R.curt > 0 ? 'Firm load was curtailed on peak days.' : R.score >= 85 ? 'Efficient plan.' : 'Winter served.', `<p>Your winter cost <span class="num">${F.usd(R.cost)}</span> after valuing <span class="num">${st.inv.toFixed(2)} Bcf</span> left in storage. A plan with perfect weather foresight would have cost <span class="num">${F.usd(R.opt.cost)}</span>, filling to <span class="num">${R.opt.fill.toFixed(1)} Bcf</span>.${R.curt > 0 ? ` You curtailed <span class="num bad">${R.curt.toFixed(2)} Bcf</span> of firm load.` : ''} Perfect foresight is not achievable; the gap to it is the cost of planning for a winter that may not come.</p>`, R.curt > 0 ? 'bad' : 'good'))}
+        <div class="cols">${plate('Inventory: your plan and the perfect-foresight plan', lineSVG({ x: xs, series: [{ n: 'Your inventory', c: '#b38a44', y: st.path }, { n: 'Perfect foresight', c: '#5aa5d8', y: R.opt.path, dash: true }], fmt: v => v.toFixed(0) + ' Bcf', lo: 0, hi: 12, bands: [{ lo: 6, hi: 12, c: '#62a890', t: 'full rate: 200 MMcf/d' }, { lo: 0, hi: 1.8, c: '#d0564a', t: '60 MMcf/d' }], label: 'Inventory by month' }) + ledger(['Month', 'Weather', 'Withdrawn', 'Bought', 'Curtailed', 'Cost'], st.log.map(l => [l.n, l.w, l.W.toFixed(2), l.buy.toFixed(2), (l.short + l.pk) > 0 ? '<span class="bad">' + (l.short + l.pk).toFixed(2) + '</span>' : '0', F.usd(l.cost)])))}
+        ${plate('Key points', `<div class="lesson"><ul class="plain"><li>Storage is bought for two things at once: cheap summer gas in an expensive winter, and deliverability on the days the pipe is not enough.</li><li>Deliverability is a function of inventory. Gas withdrawn in a mild December to avoid a modest price is deliverability you no longer have in February.</li><li>Working gas is the part you may take. Cushion gas stays so the rest can leave.</li><li>Each month's decision is the trader's question: is this gas worth more now or later? The forward curve prices that answer, and Part 2 covers hedging it.</li></ul></div><div class="row" style="margin-top:14px">${btn('Play again', 'again', { cls: 'iron' })}<button class="btn" data-go="home">All modules</button></div>`)}</div></div>`;
+    },
+    on(st, act) {
+      if (act === 'fill') { st.inv = st.v.fill; st.path = [st.inv]; st.cost = st.inv * WACOG * 1e6; st.step = 1; st.v.W = bounds(st.inv, 0, st.wx[0])[0]; }
+      else if (act === 'month') {
+        const m = st.step - 1, w = st.wx[m], [lo, hi] = bounds(st.inv, m, w), W = clamp(st.v.W, lo, hi), a = month(st.inv, m, w, W);
+        st.log.push({ n: MO[m][0], w: WX[w], W, buy: a.buy, short: a.short, pk: a.pk, cost: a.cost }); st.cost += a.cost; st.inv = r2(a.inv); st.path.push(st.inv); st.step++;
+        if (st.step <= 5) st.v.W = bounds(st.inv, st.step - 1, st.wx[st.step - 1])[0];
+        else { const cost = st.cost - st.inv * SALV * 1e6, opt = optimum(st.wx), curt = sum(st.log.map(l => l.short + l.pk)); let score = 100 - 100 * (cost - opt.cost) / (0.20 * opt.cost); if (curt > 0) score = Math.min(score, 50); st.R = { cost, opt, curt, score: clamp(score, 0, 100) }; App.finish('vault', st.R.score); }
+      } else if (act === 'again') { App.st = this.init(); }
+    }
+  });
+})();
+
+/* ---------- III. The Lanes: an LNG trading house ---------- */
+(function () {
+  const LN = (MAPS.world && MAPS.world.lanes) || {}, nm = id => (LN[id] ? LN[id].nm : 5000);
+  const CARGO = 3.5e6, HH = 3.20;
+  const freight = (miles, canal) => { const d = miles / (19 * 24); return (2 * d * 95000 + (canal || 0)) / CARGO + d * 0.001 * 25; };
+  const FR = { la: { gate: freight(nm('la_gate')), tokyo: freight(nm('la_tokyo'), 9e5) }, eca: { tokyo: freight(nm('eca_tokyo')), gate: freight(nm('eca_gate') || 7750, 9e5) }, rl: { tokyo: freight(nm('rl_tokyo')), gate: freight(nm('rl_gate'), 6e5) } };
+  const FOB = { la: 1.15 * HH + 2.80, eca: 1.15 * HH + 3.30 };
+  const REG = [{ n: 'Hormuz stays partly open', p: 0.5, ttf: 28.0, jkm: 29.5, rl: 4, t: 'Ras Laffan loads about half its pre-war pace. Buyers in both basins keep paying a premium.' },
+    { n: 'Hormuz reopens', p: 0.3, ttf: 22.0, jkm: 22.5, rl: 10, t: 'Safe passage is agreed and the undamaged trains at Ras Laffan restart. Qatari cargoes return to the market.' },
+    { n: 'Hormuz closes', p: 0.2, ttf: 33.0, jkm: 36.0, rl: 0, t: 'A new attack closes the strait to LNG carriers. Asia, which leaned hardest on Qatar, bids cargoes away from Europe.' }];
+  const DEPTH = { gate: 0.30, tokyo: 0.22 }, FLEX = 0.12;
+  const CG = [['c1', 'la', 'Cameron, cargo one'], ['c2', 'la', 'Cameron, cargo two'], ['e1', 'eca', 'Costa Azul, cargo one'], ['e2', 'eca', 'Costa Azul, cargo two']];
+  function settle(choice, g) { // choice: {c1:'gate'|'tokyo'|'flex',...}; returns margins per cargo ($/MMBtu) and final prices
+    const cnt = { gate: 0, tokyo: 3 }, px = d => (d === 'gate' ? g.ttf : g.jkm) - DEPTH[d] * cnt[d], dest = {};
+    for (const [k] of CG) if (choice[k] !== 'flex') { dest[k] = choice[k]; cnt[choice[k]]++; }
+    for (const [k, o] of CG) if (choice[k] === 'flex') { const a = px('gate') - DEPTH.gate - FR[o].gate, b = px('tokyo') - DEPTH.tokyo - FR[o].tokyo; dest[k] = a >= b ? 'gate' : 'tokyo'; cnt[dest[k]]++; }
+    const rl = { gate: 0, tokyo: 0 };
+    for (let i = 0; i < g.rl; i++) { const a = px('gate') - DEPTH.gate - FR.rl.gate, b = px('tokyo') - DEPTH.tokyo - FR.rl.tokyo, d = a >= b ? 'gate' : 'tokyo'; cnt[d]++; rl[d]++; }
+    const P = { gate: px('gate'), tokyo: px('tokyo') }, mg = {}; let tot = 0;
+    for (const [k, o] of CG) { mg[k] = P[dest[k]] - FR[o][dest[k]] - FOB[o] - (choice[k] === 'flex' ? FLEX : 0); tot += mg[k] * CARGO; }
+    return { P, dest, mg, tot, rl };
+  }
+  const expect = ch => sum(REG.map(g => g.p * settle(ch, g).tot));
+  function range() { let lo = Infinity, hi = -Infinity, best = null; const o = ['gate', 'tokyo', 'flex']; for (const a of o) for (const b of o) for (const c of o) for (const d of o) { const ch = { c1: a, c2: b, e1: c, e2: d }, e = expect(ch); if (e > hi) { hi = e; best = ch; } if (e < lo) lo = e; } return { lo, hi, best }; }
+  const DN = { gate: 'Rotterdam', tokyo: 'Tokyo Bay', flex: 'Destination open' };
+  level({
+    id: 'lanes', num: '3', book: 1, emb: 'lanes', title: 'LNG cargo routing',
+    sum: 'Route LNG cargoes from Louisiana and Baja California against Qatar and Australia.',
+    seat: 'Your role: LNG trader at Meridian Energy Trading. Four cargoes load this quarter.',
+    init() { const r = rng(seedFor('lanes')); return { step: 0, g: pick(r, REG.map(x => x.p)), v: { c1: 'gate', c2: 'gate', e1: 'tokyo', e2: 'tokyo' } }; },
+    steps: st => ({ list: ['Choose destinations', 'Result'], at: st.step }),
+    lanesFor(v, dest) { const L = { rl_tokyo: 'rival', rl_gate: 'rival', nws_tokyo: 'rival' }, d = k => (dest ? dest[k] : v[k]); for (const k of ['c1', 'c2']) { if (d(k) === 'gate' || d(k) === 'flex') L.la_gate = 'on'; if (d(k) === 'tokyo' || d(k) === 'flex') L.la_tokyo = 'on'; } for (const k of ['e1', 'e2']) { if (d(k) === 'tokyo' || d(k) === 'flex') L.eca_tokyo = 'on'; if (d(k) === 'gate' || d(k) === 'flex') L.eca_gate = 'on'; } return L; },
+    view(st) {
+      const v = st.v, row = (o, d) => { const id = o === 'la' ? (d === 'gate' ? 'la_gate' : 'la_tokyo') : (d === 'tokyo' ? 'eca_tokyo' : 'eca_gate'); return [(o === 'la' ? 'Cameron' : 'Costa Azul') + ' to ' + DN[d], F.n0(nm(id) || 7750), ((nm(id) || 7750) / 456).toFixed(1), F.p2(FR[o][d])]; };
+      const lanesT = ledger(['Lane', 'Nautical miles', 'Days at 19 knots', 'Freight per MMBtu'], [row('la', 'gate'), row('la', 'tokyo'), row('eca', 'tokyo'), row('eca', 'gate'), ['Ras Laffan to Tokyo Bay', F.n0(nm('rl_tokyo')), (nm('rl_tokyo') / 456).toFixed(1), F.p2(FR.rl.tokyo)], ['Ras Laffan to Rotterdam', F.n0(nm('rl_gate')), (nm('rl_gate') / 456).toFixed(1), F.p2(FR.rl.gate)], ['North West Shelf to Tokyo Bay', F.n0(nm('nws_tokyo')), (nm('nws_tokyo') / 456).toFixed(1), '']]);
+      if (st.step === 0) {
+        const pickRow = ([k, o, name]) => `<h4>${name}</h4><div class="opts">${opt(k, 'gate', v[k], 'Sell to Rotterdam', 'Delivered to the Gate terminal against the Dutch TTF price.')}${opt(k, 'tokyo', v[k], 'Sell to Tokyo Bay', 'Delivered against JKM, the Japan Korea Marker.')}${opt(k, 'flex', v[k], 'Keep the destination open', 'Decide after the Hormuz outcome is known. Costs <span class="num">$0.12</span> per MMBtu in the sale price.')}</div>`;
+        return `<div class="stack">${plate('Shipping lanes', mapFrame('world', { lanes: this.lanesFor(v), sym: 1.15, em: ['hormuz'], label: 'LNG sailing lanes' }, 'Blue lanes are the ones your choices use. Red lanes are competing supply: Ras Laffan can sail east or west once through Hormuz; the North West Shelf sells into Asia.'))}
+          <div class="split"><div class="stack">${plate('Market update', `<div class="slips">${slip('SUPPLY', 'Since strikes damaged Ras Laffan in March 2026 and shipping through Hormuz was disrupted, Qatar has loaded at roughly half its pre-war pace. About a sixth of its capacity is out for years.')}${slip('PRICES', `Europe and Asia are bidding against each other: TTF near <span class="num">$28</span>, JKM near <span class="num">$29.50</span>, Henry Hub near <span class="num">${F.p2(HH)}</span>.`)}${slip('COST', `Each cargo is <span class="num">3.5 million MMBtu</span>. You lift at 115% of Henry Hub plus the liquefaction fee: <span class="num">${F.p2(FOB.la)}</span> at Cameron, <span class="num">${F.p2(FOB.eca)}</span> at Costa Azul.`)}${slip('DEPTH', 'Every spot cargo landed in Europe takes about <span class="num">$0.30</span> off the price there; in Japan and Korea about <span class="num">$0.22</span>. Three North West Shelf cargoes are already bound for Asia.')}</div>`)}
+          ${plate('Three scenarios for Hormuz', ledger(['Scenario', 'Probability', 'TTF', 'JKM', 'Qatari spot cargoes'], REG.map(g => [g.n, F.pct(g.p), F.p2(g.ttf), F.p2(g.jkm), g.rl])) + '<p class="note" style="margin-top:8px">Prices are before any spot cargo lands. Qatar sends each of its cargoes to whichever basin pays it more after freight.</p>')}${plate('Distance and freight', lanesT)}</div>
+          ${plate('Choose a destination for each cargo', CG.map(pickRow).join('') + `<div class="groove"></div><div class="row">${btn('Confirm and run the quarter', 'run')}</div>`)}</div></div>`;
+      }
+      const R = st.R, g = REG[st.g];
+      return `<div class="stack">${plate('Result: ' + g.n, verdict(R.score, R.score >= 85 ? 'Strong routing.' : 'Cargoes sold, some below their best netback.', `<p>${g.t} Europe cleared at <span class="num">${F.p2(R.s.P.gate)}</span> and Asia at <span class="num">${F.p2(R.s.P.tokyo)}</span> once ${g.rl ? `Qatar had placed ${R.s.rl.gate} cargo${R.s.rl.gate === 1 ? '' : 'es'} west and ${R.s.rl.tokyo} east` : 'no Qatari cargo sailed'}. Your four cargoes earned <span class="num">${F.usd(R.s.tot)}</span>. Across the three scenarios your choices were worth <span class="num">${F.usd(R.e)}</span> on average; the best set of choices was worth <span class="num">${F.usd(R.rg.hi)}</span>.</p>`))}
+        <div class="split">${plate('Destinations', mapFrame('world', { lanes: this.lanesFor(v, R.s.dest), sym: 2.0, label: 'Lanes sailed' }) + ledger(['Cargo', 'Your choice', 'Delivered to', 'Margin per MMBtu', 'Margin'], CG.map(([k, o, name]) => [name, DN[v[k]], DN[R.s.dest[k]], F.p2(R.s.mg[k]), F.usd(R.s.mg[k] * CARGO)])))}
+        ${plate('Key points', `<div class="lesson"><ul class="plain"><li>A trading house does not produce gas. It earns the netback: the delivered price, less freight, less the cost at the loading terminal.</li><li>Location sets freight cost. Costa Azul reaches Tokyo Bay in about eleven days with no canal transit. Louisiana needs the Panama Canal and about twenty days.</li><li>Shipping links the Asian and European prices. When the spread exceeds the extra freight, cargoes divert, and the diversions narrow it.</li><li>Destination flexibility is worth paying for only where the alternative route can actually pay more. Best choices across these scenarios: ${CG.map(([k, o, name]) => name.split(',')[0] + (R.rg.best[k] === 'flex' ? ' with the destination open' : ' to ' + DN[R.rg.best[k]])).filter((x, i, a) => a.indexOf(x) === i).join('; ')}.</li><li>Competing supply sets the price. Whether Ras Laffan cargoes sail moves your margin more than your own routing does. That price exposure is what the financial market transfers.</li></ul></div><div class="row" style="margin-top:14px">${btn('Play again', 'again', { cls: 'iron' })}<button class="btn" data-go="home">All modules</button></div>`)}</div></div>`;
+    },
+    on(st, act) {
+      if (act === 'run') { const rg = range(), e = expect(st.v), s = settle(st.v, REG[st.g]); st.R = { rg, e, s, score: clamp(100 * (e - rg.lo) / (rg.hi - rg.lo), 0, 100) }; st.step = 1; App.finish('lanes', st.R.score); }
+      else if (act === 'again') { App.st = this.init(); }
+    }
+  });
+})();
+
+/* ---------- IV. Bidweek: the brokers ---------- */
+(function () {
+  const DAYS = 31, COMM = 0.0025, SLEEVE = 0.01;
+  const mk = () => ({
+    bids: [{ id: 'b1', firm: 'Duke Energy Carolinas', kind: 'utility', t: 'INDEX', px: 0.020, vol: 40000, strong: true }, { id: 'b2', firm: 'Carolina Municipal Power Pool', kind: 'municipal generator', t: 'FIXED', px: 4.62, vol: 10000, strong: false }, { id: 'b3', firm: 'Ostrander Bank', kind: 'bank commodities desk', t: 'BASIS', px: 0.42, vol: 20000, strong: true }, { id: 'b4', firm: 'Catawba Fibers', kind: 'industrial', t: 'FIXED', px: 4.58, vol: 15000, strong: false }, { id: 'b5', firm: 'Meridian Energy Trading', kind: 'trading house', t: 'BASIS', px: 0.38, vol: 20000, strong: true }],
+    offers: [{ id: 'o1', firm: 'Three Rivers Resources', kind: 'Marcellus producer', t: 'FIXED', px: 4.57, vol: 20000, strong: false }, { id: 'o2', firm: 'Meridian Energy Trading', kind: 'trading house', t: 'INDEX', px: 0.010, vol: 25000, strong: true }, { id: 'o3', firm: 'Allegheny Ridge Gas', kind: 'Marcellus producer', t: 'BASIS', px: 0.40, vol: 30000, strong: true }, { id: 'o4', firm: 'Tygart Valley Operating', kind: 'small producer', t: 'INDEX', px: 0.000, vol: 20000, strong: false }, { id: 'o5', firm: 'Ostrander Bank', kind: 'bank commodities desk', t: 'FIXED', px: 4.60, vol: 10000, strong: true }]
+  });
+  const MAXV = 85000;
+  const pxT = o => (o.t === 'FIXED' ? F.p2(o.px) : o.t === 'BASIS' ? 'NYMEX ' + F.d2(o.px) : 'Index ' + (o.px >= 0 ? '+' : '−') + '$' + Math.abs(o.px).toFixed(3));
+  level({
+    id: 'bidweek', num: '4', book: 1, emb: 'bidweek', title: 'Bidweek and price indices',
+    sum: 'Broker January gas at Transco Zone 5 and see how the monthly index is set.',
+    seat: 'Your role: voice broker. You never own the gas; you match buyers and sellers.',
+    init() { const r = rng(seedFor('bidweek')); const o = mk(); return { step: 0, b: o.bids, o: o.offers, selB: null, selO: null, deals: [], msg: 'Pick one bid and one offer, then cross them.', nymex: Math.round((4.20 + (r() - 0.5) * 0.24) * 100) / 100, v: {} }; },
+    steps: st => ({ list: ['Match orders', 'Index result'], at: st.step }),
+    view(st) {
+      const map = mapFrame('appal', { hi: ['mvp', 'transco', 'southgate', 't15'], pts: ['egs', 'mobley', 'st165', 'eden', 'roxboro', 'pittsburgh', 'roanoke', 'raleigh', 'charlotte', 'richmond'], em: ['st165'], label: 'Marcellus to Transco Zone 5' }, 'Marcellus gas rides Mountain Valley 300 miles south to Transco Station 165 in Zone 5. Southgate and a lateral, both under construction, carry it on toward Duke\'s plants at Person County. Those three routes are traced by hand and approximate.');
+      const slipOf = (o, side) => slip(o.t, `<b>${o.firm}</b> <span class="small" style="color:#5b5346">${o.kind}${o.strong ? '' : ', thin credit'}</span><br>${side === 'b' ? 'Bids' : 'Offers'} <span class="num">${pxT(o)}</span> for <span class="num">${F.n0(o.vol)}</span> Dth/d`, 'pick ' + ((side === 'b' ? st.selB : st.selO) === o.id ? 'sel ' : '') + (o.vol === 0 ? 'done' : ''), `data-a="pick" data-v="${o.id}" role="button" tabindex="0"`);
+      if (st.step === 0) {
+        const vol = sum(st.deals.map(d => d.vol));
+        return `<div class="split"><div class="stack">${plate('How bidweek works', `<p>Bidweek is the last five business days of the month. Buyers and sellers of January baseload gas at Transco Zone 5 are working orders through you. They trade three ways.</p><ul class="plain"><li><b class="gilt">Fixed</b>: a set price in dollars per MMBtu.</li><li><b class="gilt">Basis</b>: the final NYMEX January settlement plus a differential agreed today.</li><li><b class="gilt">Index</b>: whatever the monthly index prints, plus or minus a little.</li></ul><p class="note">A bid crosses an offer of the same kind when the bid is at or above the offer; they meet in the middle. Two thin credits cannot face each other: the trade needs a strong counterparty in the middle (a sleeve) for one cent, which must fit inside the bid-offer gap. You earn a quarter cent per MMBtu from each side.</p>`)}${plate('Location', map)}</div>
+          <div class="stack">${plate('Order board: January at Transco Zone 5', `<div class="cols" style="gap:14px"><div><h4 style="margin-top:0">Bids</h4><div class="slips">${st.b.map(o => slipOf(o, 'b')).join('')}</div></div><div><h4 style="margin-top:0">Offers</h4><div class="slips">${st.o.map(o => slipOf(o, 'o')).join('')}</div></div></div><div class="groove"></div><p class="${st.bad ? 'bad' : st.ok ? 'good' : 'todo'}" role="status">${st.bad ? '✗ ' : st.ok ? '✓ ' : '○ '}${st.msg}</p><div class="row">${btn('Cross the pair', 'cross', { off: !(st.selB && st.selO) })}${btn('Close bidweek', 'bell', { cls: 'iron' })}</div>`)}
+          ${plate('Deals done', (st.deals.length ? ledger(['Buyer', 'Seller', 'Kind', 'Price', 'Dth/d', 'Via'], st.deals.map(d => [d.b, d.o, d.t, d.pt, F.n0(d.vol), d.sleeve ? 'sleeve' : 'direct'])) : '<p class="note">Nothing done yet.</p>') + `<div style="margin-top:10px">${kv([['Matched', F.n0(vol) + ' Dth/d', 'of ' + F.n0(MAXV) + ' that can be crossed', vol >= MAXV ? 'good' : 'todo'], ['Commission', F.usd(vol * DAYS * COMM * 2), 'a quarter cent from each side']])}</div>`)}</div></div>`;
+      }
+      const R = st.R;
+      return `<div class="stack">${plate('Index result', verdict(R.score, R.score >= 99 ? 'Every order that could trade was matched.' : 'Bidweek closed with matchable orders left on the board.', `<p>You crossed <span class="num">${F.n0(R.vol)}</span> of a possible <span class="num">${F.n0(MAXV)} Dth/d</span> and earned <span class="num">${F.usd(R.comm)}</span>. You took no title and no price risk. NYMEX January expired at <span class="num">${F.p2(st.nymex)}</span>, and the publishers' survey of fixed-price and basis deals produced a Zone 5 index of <span class="num">${F.p3(R.index)}</span>.</p>`, R.score >= 99 ? 'good' : 'todo'))}
+        <div class="cols">${plate('How the index was made', ledger(['Deal', 'Kind', 'Dth/d', 'Price', 'Counts toward index'], R.rows) + `<p class="note" style="margin-top:8px">Volume-weighted average of the fixed-price deals and of the basis deals once NYMEX settled. Index deals are priced at the index; they do not contribute to it. Publishers' methods differ by hub; this is the common pattern east of the Rockies.</p>`)}
+        ${plate('Key points', `<div class="lesson"><ul class="plain"><li>Physical gas is priced in three layers, and each deal type leaves a different layer open. Fixed leaves no price exposure. Basis leaves Henry Hub exposure. Index leaves full exposure until the index is published.</li><li>The monthly index that settles a large share of physical gas is calculated from a few days of reported fixed-price and basis deals.</li><li>A broker provides search, anonymity and matching. The commission is small because the broker takes no price risk.</li><li>Credit determines who can trade with whom. A sleeve lends a balance sheet for a cent. An exchange clearinghouse does the same for every participant, which leads into Part 2.</li></ul></div><div class="row" style="margin-top:14px">${btn('Play again', 'again', { cls: 'iron' })}<button class="btn" data-go="home">All modules</button></div>`)}</div></div>`;
+    },
+    on(st, act, el) {
+      if (act === 'pick') { const id = el.dataset.v, b = st.b.find(x => x.id === id), o = st.o.find(x => x.id === id); if (b && b.vol > 0) st.selB = st.selB === id ? null : id; if (o && o.vol > 0) st.selO = st.selO === id ? null : id; st.bad = false; st.ok = false; st.msg = st.selB && st.selO ? 'A pair is chosen. Cross them.' : 'Pick one bid and one offer, then cross them.'; }
+      else if (act === 'cross') {
+        const b = st.b.find(x => x.id === st.selB), o = st.o.find(x => x.id === st.selO); st.bad = true; st.ok = false;
+        if (!b || !o) return;
+        if (b.firm === o.firm) st.msg = 'Same firm on both sides. No trade.';
+        else if (b.t !== o.t) st.msg = `No trade. One side wants ${b.t.toLowerCase()} pricing and the other ${o.t.toLowerCase()}. They are not the same exposure.`;
+        else if (b.px < o.px - 1e-9) st.msg = 'No trade. The bid is below the offer.';
+        else { const weak = !b.strong && !o.strong; if (weak && b.px - o.px < SLEEVE - 1e-9) st.msg = 'No trade. Both names are thin credit and the gap is too small to pay a sleeve.';
+          else { const vol = Math.min(b.vol, o.vol), px = (b.px + o.px) / 2; b.vol -= vol; o.vol -= vol; st.deals.push({ b: b.firm, o: o.firm, t: b.t, px, pt: pxT({ t: b.t, px }), vol, sleeve: weak }); st.bad = false; st.ok = true; st.msg = `Done: ${F.n0(vol)} Dth/d, ${b.firm} from ${o.firm} at ${pxT({ t: b.t, px })}${weak ? ', sleeved through a strong name for one cent' : ''}.` + (sum(st.deals.map(d => d.vol)) >= MAXV ? ' Every order that can trade is now matched. Close bidweek.' : ''); st.selB = st.selO = null; } }
+      } else if (act === 'bell') {
+        const vol = sum(st.deals.map(d => d.vol)), bg = [{ n: 'Rest of the market', t: 'FIXED', vol: 60000, px: st.nymex + 0.41 }, { n: 'Rest of the market', t: 'BASIS', vol: 45000, px: 0.405 }];
+        let num = 0, den = 0; const rows = [];
+        for (const d of st.deals.map(d => ({ n: d.b.split(' ')[0] + ' / ' + d.o.split(' ')[0], t: d.t, vol: d.vol, px: d.px })).concat(bg)) { const fx = d.t === 'FIXED' ? d.px : d.t === 'BASIS' ? st.nymex + d.px : null; if (fx !== null) { num += fx * d.vol; den += d.vol; } rows.push([d.n, d.t, F.n0(d.vol), fx === null ? 'priced at index' : F.p3(fx), fx === null ? 'no' : 'yes']); }
+        st.R = { vol, comm: vol * DAYS * COMM * 2, index: num / den, rows, score: clamp(100 * vol / MAXV, 0, 100) }; st.step = 1; App.finish('bidweek', st.R.score);
+      } else if (act === 'again') { App.st = this.init(); }
+    }
+  });
+})();
+
+/* ================= PART 2: FINANCIAL MARKET ================= */
+
+/* ---------- 5. Market making and liquidity ---------- */
+(function () {
+  const TEN = [
+    { id: 'a', n: 'Prompt month', lam: 400, c: 0.15, q: 0.04, e: 0.5, f: 0.075, r: 0.05, oi: 100 },
+    { id: 'b', n: '6 months out', lam: 120, c: 0.5, q: 0.08, e: 1.5, f: 0.25, r: 0.15, oi: 34 },
+    { id: 'c', n: '24 months out', lam: 25, c: 2.5, q: 0.12, e: 5.0, f: 1.25, r: 1.0, oi: 6 }];
+  const STOPS = [0.1, 0.15, 0.25, 0.5, 1, 2, 4, 6], SESS = 20;
+  const cents = x => (x < 1 ? x.toFixed(2).replace(/0$/, '') : x.toFixed(0)) + '¢';
+  function calc(t, hs) { // expected result per session, in dollars (1 lot = 10,000 MMBtu, so 1 cent on 1 lot = $100)
+    const share = hs < t.c - 1e-9 ? 1 : Math.abs(hs - t.c) < 1e-9 ? 0.5 : 0.5 * Math.exp(-2 * (hs - t.c) / t.c);
+    const lots = t.lam * share, inf = t.e > hs ? t.q * lots : 0, un = (1 - t.q) * lots;
+    return { lots: un + inf, spread: (un + inf) * hs * 100, flat: -(un + inf) * (t.f + t.r) * 100, adv: -inf * t.e * 100, net: (un * (hs - t.f - t.r) + inf * (hs - t.e - t.f - t.r)) * 100 };
+  }
+  const best = t => STOPS.reduce((b, s) => (calc(t, s).net > calc(t, b).net ? s : b), STOPS[0]);
+  DBG.pit = { TEN, STOPS, calc, best };
+  level({
+    id: 'pit', num: '5', book: 2, emb: 'pit', title: 'Market making and liquidity',
+    sum: 'Quote the Henry Hub curve as a market maker and see why liquidity thins with tenor.',
+    seat: 'Your role: market maker quoting Henry Hub futures on the exchange screen.',
+    init() { return { step: 0, v: { a: 2, b: 2, c: 2 } }; },
+    steps: st => ({ list: ['Set your quotes', 'Result'], at: st.step }),
+    live(st, k) { const o = {}; o['q-' + k] = this.quote(st, k); return o; },
+    quote(st, k) { const hs = STOPS[st.v[k]]; return `You bid mid − ${cents(hs)} and offer mid + ${cents(hs)}: a ${cents(hs * 2)} wide market.`; },
+    view(st) {
+      const info = ledger(['Contract', 'Open interest (prompt = 100)', 'Orders per session', 'Best competing quote', 'Cost to offset a lot', 'Typical news move'], TEN.map(t => [t.n, t.oi, t.lam + ' lots', 'mid ± ' + cents(t.c), cents(t.f + t.r), cents(t.e)]));
+      if (st.step === 0) return `<div class="split"><div class="stack">${plate('How a market maker earns', `<p>You post a bid and an offer in each contract and trade with whoever arrives: producers selling deferred months to satisfy lenders, utilities buying winter, funds trading the prompt. You do not want a view on price. You want to buy at your bid, sell at your offer, and end flat.</p><ul class="plain"><li>Quote inside the best competing quote and you take all the flow. Match it and you share it. Quote wider and most orders go elsewhere.</li><li>Every lot you take has to be offset. In thin contracts that costs more and takes longer, and the price can move while you hold it.</li><li>Some orders come from traders who know something you don't yet. If the news move is bigger than your half-spread, they trade against your quote and you lose the difference.</li></ul>`)}${plate('The screen', info + '<p class="note" style="margin-top:8px">One lot is 10,000 MMBtu, so one cent on one lot is $100. All figures are illustrative.</p>')}</div>
+        <div class="stack">${plate('Your quotes', TEN.map(t => slider(t.id, t.n + ': half-spread', 0, STOPS.length - 1, 1, st.v[t.id], i => cents(STOPS[i])) + `<p class="note" id="q-${t.id}" style="margin-top:-4px">${this.quote(st, t.id)}</p>`).join('') + `<div class="groove"></div><div class="row">${btn('Post quotes and run the day', 'run')}</div>`)}</div></div>`;
+      const R = st.R, rows = TEN.map((t, i) => { const r = R.r[i]; return [t.n, 'mid ± ' + cents(R.hs[i]), Math.round(r.lots * SESS), F.usd(r.spread * SESS), F.usd(r.flat * SESS), F.usd(r.adv * SESS), `<span class="${r.net < 0 ? 'bad' : R.hs[i] === R.bs[i] ? 'good' : ''}">${F.usd(r.net * SESS)}</span>`, 'mid ± ' + cents(R.bs[i])]; });
+      rows.push(['Day total', '', '', '', '', '', F.usd(R.tot * SESS), F.usd(R.btot * SESS)]);
+      return `<div class="stack">${plate('Result', verdict(R.score, R.score >= 85 ? 'Quotes priced for the risk in each contract.' : R.tot < 0 ? 'The desk lost money providing liquidity.' : 'Profitable, with spread left on the table.', `<p>Expected profit for the day: <span class="num">${F.usd(R.tot * SESS)}</span>. The best set of quotes on this screen earns <span class="num">${F.usd(R.btot * SESS)}</span>: about ${cents(R.bs[0] * 2)} wide in the prompt, ${cents(R.bs[1] * 2)} six months out and ${cents(R.bs[2] * 2)} two years out.</p>`, R.score < 85 && R.tot < 0 ? 'bad' : 'good'))}
+        <div class="cols">${plate('By contract', ledger(['Contract', 'Your quote', 'Lots traded', 'Spread earned', 'Cost to offset', 'Lost to informed orders', 'Net', 'Best quote'], rows, rows.length - 1) + '<p class="note" style="margin-top:8px">Expected values over 20 sessions.</p>')}
+        ${plate('Key points', `<div class="lesson"><ul class="plain"><li>The bid-offer spread is the price of immediacy. It has to cover the cost of offsetting the position, the risk of holding it, and losses to better-informed orders.</li><li>All three costs rise with tenor. Fewer natural offsets arrive, positions sit longer, and each piece of news moves the price by more. Liquidity thins as tenor lengthens, so the profitable spread two years out is many times the prompt spread.</li><li>Quoting tighter than the risk justifies wins volume and loses money. Quoting too wide wins nothing.</li><li>This is the cost a hedger pays in Module 7 when hedging far-dated exposure, and the reason banks charge more for long-tenor swaps in Module 6.</li></ul></div><div class="row" style="margin-top:14px">${btn('Play again', 'again', { cls: 'iron' })}<button class="btn" data-go="home">All modules</button></div>`)}</div></div>`;
+    },
+    on(st, act) {
+      if (act === 'run') { const hs = TEN.map(t => STOPS[st.v[t.id]]), bs = TEN.map(best), r = TEN.map((t, i) => calc(t, hs[i])), tot = sum(r.map(x => x.net)), btot = sum(TEN.map((t, i) => calc(t, bs[i]).net)); st.R = { hs, bs, r, tot, btot, score: clamp(100 * tot / btot, 0, 100) }; st.step = 1; App.finish('pit', st.R.score); }
+      else if (act === 'again') { App.st = this.init(); }
+    }
+  });
+})();
+
+/* ---------- 6. Reserve-based lending ---------- */
+(function () {
+  const STRIP = 3.90, NETBACK = -0.45, OPEX = 0.80, GA = 8e6, WELL = 11e6, WELLS = 8, RATE = 0.08, NEED = 300e6, N = 2000, SIG = 0.24, LIMIT = 0.05;
+  const BASE = [260, 195, 146, 110, 82, 62, 46, 35], TYPE = [12, 6, 4.2, 3.3, 2.8, 2.4, 2.1, 1.9], MM = 365e3;
+  const DECK = { low: 0.75, mid: 0.85, strip: 1.0 }, DECKN = { low: '75% of the strip', mid: '85% of the strip', strip: 'The strip, no haircut' };
+  // producing volume (MMcf/d) in calendar year k (0-based) from wells on line at the start of year t
+  const pdp = (t, k) => BASE[k] + WELLS * sum(Array.from({ length: t }, (_, j) => TYPE[k - j] || 0));
+  function pvPDP(t, px, hedgeFrac, deck) { // value at start of year t of what is producing then, next five years
+    let pv = 0; for (let k = t; k < t + 5; k++) { const vol = pdp(t, k) * MM, hv = (k < 2 ? hedgeFrac : 0) * pdp(0, k) * MM, h = Math.min(hv, vol); pv += (h * (STRIP + NETBACK - OPEX) + (vol - h) * Math.max(0, px * deck + NETBACK - OPEX)) / Math.pow(1.1, k - t + 1); } return pv;
+  }
+  function run(v) {
+    const deck = DECK[v.deck], adv = v.adv / 100, hf = v.hedge / 100, r = rng(20261207), bb0 = adv * pvPDP(0, STRIP, hf, deck);
+    let imp = 0, loss = 0, inc = 0;
+    for (let i = 0; i < N; i++) {
+      let p = STRIP, d = bb0, bad = false, worst = 0; // the borrower draws the facility in full at close
+      for (let t = 0; t < 3; t++) {
+        p = p * Math.exp(0.3 * Math.log(STRIP / p) + SIG * randn(r) - SIG * SIG / 2);
+        const vol = pdp(t + 1, t) * MM, hv = (t < 2 ? hf : 0) * pdp(0, t) * MM;
+        const ebitda = vol * (p + NETBACK - OPEX) + hv * (STRIP - p) - GA, fcf = ebitda - RATE * d - WELLS * WELL;
+        inc += 0.035 * d; d = Math.max(0, d - fcf);
+        const val = pvPDP(t + 1, p, t + 1 < 2 ? hf : 0, 1); // market value of producing reserves, no haircut
+        if (d > 0.9 * val) { bad = true; worst = Math.max(worst, d - 0.9 * val); }
+      }
+      if (bad) { imp++; loss += 0.4 * worst; }
+    }
+    const pdef = imp / N, income = inc / N + 0.01 * bb0, el = loss / N, won = bb0 >= NEED;
+    const value = won ? income - el - Math.max(0, pdef - LIMIT) * 150e6 : 0;
+    return { bb0, pdef, income, el, won, value };
+  }
+  const OPTS = { deck: ['low', 'mid', 'strip'], adv: [50, 60, 70], hedge: [0, 50, 75] };
+  function bestOf() { let b = null, w = null; for (const deck of OPTS.deck) for (const adv of OPTS.adv) for (const hedge of OPTS.hedge) { const v = { deck, adv, hedge }, x = run(v); if (!b || x.value > b.x.value) b = { v, x }; if (!w || x.value < w.x.value) w = { v, x }; } return { b, w }; }
+  DBG.bank = { run, bestOf, pvPDP, pdp, OPTS };
+  let CACHE = null;
+  level({
+    id: 'bank', num: '6', book: 2, emb: 'bank', title: 'Reserve-based lending',
+    sum: 'Size a loan against Marcellus wells that supply Duke Energy, and set the hedge covenant.',
+    seat: 'Your role: energy lender at Ostrander Bank, structuring a revolving credit facility for a Marcellus producer.',
+    init() { return { step: 0, v: { deck: 'mid', adv: 60, hedge: 50 } }; },
+    steps: st => ({ list: ['Set the terms', 'Result'], at: st.step }),
+    view(st) {
+      const v = st.v;
+      const map = mapFrame('appal', { hi: ['mvp', 'southgate', 't15', 'transco'], pts: ['egs', 'mobley', 'st165', 'eden', 'roxboro', 'pittsburgh', 'roanoke', 'raleigh', 'charlotte'], em: ['mobley', 'roxboro'], label: 'Marcellus production to Duke Energy in North Carolina' }, 'Three Rivers produces in the Marcellus, ships on Mountain Valley to Transco Station 165 and sells into Zone 5, where Duke Energy Carolinas buys for its gas-fired fleet. Mountain Valley, Southgate and the Person County lateral are traced by hand and approximate.');
+      if (st.step === 0) {
+        const curve = lineSVG({ x: ['Yr 1', 'Yr 2', 'Yr 3', 'Yr 4', 'Yr 5'], series: [{ n: 'Producing today, no new wells', c: '#5aa5d8', y: [0, 1, 2, 3, 4].map(k => pdp(0, k)) }, { n: 'With 8 new wells a year', c: '#b38a44', y: [0, 1, 2, 3, 4].map(k => pdp(Math.min(k + 1, 3), k)) }], fmt: x => x.toFixed(0), lo: 0, hi: 400, h: 210, label: 'Production in MMcf per day' });
+        return `<div class="split"><div class="stack">${plate('The borrower', `<div class="slips">${slip('CLIENT', 'Three Rivers Resources produces <span class="num">260 MMcf/d</span> in the Marcellus and sells at Transco Zone 5 under a supply deal with Duke Energy Carolinas. It holds firm capacity on Mountain Valley. Netback after transport is Henry Hub less <span class="num">$0.45</span>.')}${slip('PLAN', 'Eight new wells a year at <span class="num">$11 million</span> each. A new well averages <span class="num">12 MMcf/d</span> in its first year and half that in its second. Without drilling, production falls about 25% a year.')}${slip('ASK', 'The company wants a facility of at least <span class="num">$300 million</span> and will draw it in full at closing to refinance existing debt and fund drilling. Another bank is also bidding. Offer less and you lose the mandate.')}${slip('MARKET', 'The Henry Hub strip is <span class="num">$3.90</span>. Operating and gathering costs are <span class="num">$0.80</span> per MMBtu.')}</div>`)}${plate('Production, MMcf per day', curve + '<p class="note">The collateral is gas still in the ground from wells already producing. It depletes every day, which is why the borrowing base is redetermined on a schedule.</p>')}${plate('Location', map)}</div>
+        <div class="stack">${plate('Price deck', `<p class="small">The price you assume when valuing the producing reserves.</p><div class="opts">${OPTS.deck.map(d => opt('deck', d, v.deck, DECKN[d], d === 'low' ? 'Conservative. Smaller loan, more room if prices fall.' : d === 'mid' ? 'A common haircut to the forward curve.' : 'Aggressive. Largest loan, no cushion.')).join('')}</div>`)}
+        ${plate('Advance rate', `<p class="small">The share of that reserve value you will lend.</p><div class="opts">${OPTS.adv.map(a => opt('adv', a, v.adv, a + '%', a === 50 ? 'Low leverage.' : a === 60 ? 'Typical for producing reserves.' : 'High leverage.')).join('')}</div>`)}
+        ${plate('Hedge covenant', `<p class="small">The share of the next 24 months of producing volumes the borrower must swap at the strip. Hedged volumes are valued at the swap price with no haircut.</p><div class="opts">${OPTS.hedge.map(h => opt('hedge', h, v.hedge, h ? h + '% hedged' : 'No requirement', h === 0 ? 'Borrower keeps all price exposure.' : h === 50 ? 'Half of producing volumes fixed for two years.' : 'Three quarters fixed for two years.')).join('')}</div><div class="groove"></div><div class="row">${btn('Submit terms to credit committee', 'run')}</div>`)}</div></div>`;
+      }
+      const R = st.R, x = R.x, b = R.best;
+      return `<div class="stack">${plate('Result', verdict(R.score, !x.won ? 'Mandate lost: the facility was too small.' : x.pdef > LIMIT ? 'Mandate won, with more risk than the committee accepts.' : R.score >= 85 ? 'Mandate won on sound terms.' : 'Mandate won. Better terms were available.', `<p>Your terms support a borrowing base of <span class="num">${F.usd(x.bb0)}</span> against the <span class="num">${F.usd(NEED)}</span> the borrower needs. ${x.won ? `Across ${F.n0(N)} price paths over three years, the debt rose above 90% of the market value of the producing reserves in <span class="num ${x.pdef > LIMIT ? 'bad' : 'good'}">${(x.pdef * 100).toFixed(0)}%</span> of them. The committee's limit is 5%.` : 'The borrower signed with the other bank.'}</p>`, !x.won || x.pdef > LIMIT ? 'bad' : 'good'))}
+        <div class="cols">${plate('Your terms and the best terms', ledger(['', 'Yours', 'Best available'], [['Price deck', DECKN[v.deck], DECKN[b.v.deck]], ['Advance rate', v.adv + '%', b.v.adv + '%'], ['Hedge covenant', v.hedge + '%', b.v.hedge + '%'], ['Borrowing base', F.usd(x.bb0), F.usd(b.x.bb0)], ['Chance the loan is impaired', (x.pdef * 100).toFixed(0) + '%', (b.x.pdef * 100).toFixed(0) + '%'], ['Expected income, 3 years', x.won ? F.usd(x.income) : 'none', F.usd(b.x.income)], ['Expected credit loss', x.won ? F.usd(x.el) : 'none', F.usd(b.x.el)]]))}
+        ${plate('Key points', `<div class="lesson"><ul class="plain"><li>A reserve-based loan is sized on the value of producing reserves at the bank's price deck, times an advance rate. The collateral depletes, so the borrowing base is reset on a schedule, and a price fall can leave the debt above what the reserves support.</li><li>Hedges change what the collateral is worth to a lender. Volumes swapped at a fixed price are valued at that price with no haircut, so a hedge covenant raises debt capacity and lowers the chance of impairment at the same time.</li><li>This is where much of the demand for long-dated hedges comes from. Lenders require them, and the producer usually cannot post exchange margin, so the bank writes the swap itself and lays the risk off where the screen is liquid.</li><li>A firm path to a premium market matters to the lender as much as the price does. Mountain Valley capacity into Zone 5 turns a volatile in-basin price into Henry Hub less a known cost.</li></ul></div><div class="row" style="margin-top:14px">${btn('Play again', 'again', { cls: 'iron' })}<button class="btn" data-go="home">All modules</button></div>`)}</div></div>`;
+    },
+    on(st, act) {
+      if (act === 'run') { if (!CACHE) CACHE = bestOf(); const x = run(st.v), b = CACHE.b, w = CACHE.w; st.R = { x, best: b, score: clamp(100 * (x.value - w.x.value) / ((b.x.value - w.x.value) || 1), 0, 100) }; st.step = 1; App.finish('bank', st.R.score); }
+      else if (act === 'again') { App.st = this.init(); }
+    }
+  });
+})();
+
+/* generated by tools/ladder_best.js */
+const LADDER_BEST = {"north":{"ra":3263725,"low":1041876,"st":{"deal":"B","timing":"now","legs":{"buy":{"cov":0.5,"flat":"fut","basis":1,"index":0,"fwd":0},"sell":{"cov":0.85,"flat":"fut","basis":1,"index":0,"fwd":0}}}},"duke":{"ra":252305895,"low":175133760,"st":{"deal":"A","timing":"now","legs":{"y1":{"cov":1,"flat":"otc","basis":0,"index":0,"fwd":0},"y2":{"cov":0.85,"flat":"otc","basis":0,"index":0,"fwd":0}}}},"eca":{"ra":61523557,"low":32227746,"st":{"deal":"A","timing":"now","legs":{"lng":{"cov":1,"flat":"opt","basis":0,"index":0,"fwd":0},"gas":{"cov":1,"flat":"fut","basis":0,"index":0,"fwd":0}}}},"gate":{"ra":178434662,"low":97012121,"st":{"deal":"A","timing":"now","legs":{"lng":{"cov":0.85,"flat":"otc","basis":0,"index":0,"fwd":0},"gas":{"cov":1,"flat":"fut","basis":0,"index":0,"fwd":0}}}}};
+
+/* ---------- 7. Hedging: whether, when, which ---------- */
+(function () {
+  const N = 3000;
+  const FLATN = { none: 'No hedge', fut: 'Futures', otc: 'Bank swap', opt: 'Option', collar: 'Collar', mix: 'Swap the base, option the rest' };
+  /* Each case: regimes with probabilities; factors (mean, sd per regime); legs; deals. Prices are invented. */
+  const CASES = {
+    north: {
+      n: 'AECO to PG&E Citygate through Wild Goose', short: 'Storage and transport spread', map: ['north', { hi: ['foothills', 'gtn', 'pge'], pts: ['aeco', 'kingsgate', 'malin', 'wildgoose', 'pge', 'calgary', 'spokane', 'sacramento'], em: ['aeco', 'pge'] }],
+      role: 'Gas trader at Meridian Energy Trading. You hold 2 Bcf of storage at Wild Goose and firm transport from AECO to PG&E Citygate.',
+      when: 'March', chk: 'early June',
+      tape: [['PLAN', 'Buy <span class="num">2,000,000 MMBtu</span> at AECO in July, move it down Foothills, GTN and the Redwood path, inject at Wild Goose, and sell it at PG&E Citygate in January.'], ['HYDRO', 'Snowpack is near normal. A dry year raises gas burn in California power plants and lifts winter Citygate prices. A wet year does the opposite.'], ['SUPPLY', 'Alberta production is high and AECO trades at a deep discount to Henry Hub through the summer.'], ['COSTS', 'Transport fuel and variable charges, storage fees and financing come to <span class="num">$0.90</span> per MMBtu. Capacity charges of <span class="num">$1.50</span> are paid whether you use the assets or not.']],
+      reg: [{ n: 'Wet year, mild winter', p: 0.30, t: 'Strong hydro and a mild January. The winter premium at the Citygate fades.' }, { n: 'Normal year', p: 0.45, t: 'Hydro and winter weather near average.' }, { n: 'Dry year, cold January', p: 0.25, t: 'Low hydro, low Pacific storage and a cold January. The Citygate premium widens sharply.' }],
+      fac: { jul: { m: [3.15, 3.40, 3.60], s: [0.25, 0.25, 0.30] }, jan: { m: [4.05, 4.55, 5.20], s: [0.45, 0.45, 0.60] }, aeco: { m: [-1.55, -1.45, -1.25], s: [0.25, 0.20, 0.25] }, pge: { m: [0.55, 1.10, 2.60], s: [0.20, 0.30, 0.90] }, pgeD: { m: [-0.05, 0.05, 0.60], s: [0.10, 0.15, 0.50] } },
+      legs: [{ id: 'buy', n: 'July purchase at AECO', sign: -1, vol: 2e6, bench: 'NYMEX July', F: 'jul', B: 'aeco', bn: 'AECO basis', tools: { flat: ['fut'], basis: 1, index: 0, fwd: 1 }, hw: { fut: 0.005, b: 0.03, fwd: 0.10 } },
+        { id: 'sell', n: 'January sale at PG&E Citygate', sign: 1, vol: 2e6, bench: 'NYMEX January', F: 'jan', B: 'pge', D: 'pgeD', bn: 'PG&E Citygate basis', tools: { flat: ['fut', 'opt'], basis: 1, index: 1, fwd: 1 }, hw: { fut: 0.008, b: 0.05, i: 0.04, fwd: 0.12 } }],
+      deals: [{ id: 'A', n: 'Sell January at the monthly index', t: 'Baseload sale priced at the PG&E Citygate first-of-month index.', margin: 3.06e6, px: { buy: 'fom', sell: 'fom' } }, { id: 'B', n: 'Sell January day by day', t: 'Daily sales at the Gas Daily price. Expected to average 16 cents above the monthly index, with daily price risk.', margin: 3.38e6, px: { buy: 'fom', sell: 'gd' } }, { id: 'C', n: 'Sublease the storage and release the transport', t: 'Another shipper pays a fixed fee for the year. No gas is bought or sold.', margin: 1.9e6, px: { buy: 'none', sell: 'none' } }],
+      limit: 1.2e6, liq: 8e6,
+      lesson: ['This position is a spread in both place and time: long January at the Citygate, short July at AECO. Four prices are open: two NYMEX months and two basis points.', 'Selling January futures alone hedges one of the four. The July purchase price and both basis differentials stay open, and the Citygate basis is the most volatile piece.', 'The full hedge is a NYMEX calendar spread (buy July, sell January) plus two basis swaps: buy AECO basis, sell PG&E Citygate basis. A fixed-price physical forward on each end does the same at a wider cost.', 'Selling daily instead of at the monthly index opens a third layer on the sale. An index swap (pay Gas Daily, receive the monthly index) closes it.', 'Storage and transport are what make the spread capturable. Locking it in turns asset capacity into a known margin, which is how these assets are valued and financed.']
+    },
+    duke: {
+      n: 'Marcellus production sold to Duke at Transco Zone 5', short: 'Producer hedge across two years', map: ['appal', { hi: ['mvp', 'southgate', 't15', 'transco'], pts: ['egs', 'mobley', 'st165', 'eden', 'roxboro', 'pittsburgh', 'roanoke', 'raleigh', 'charlotte'], em: ['st165'] }],
+      role: 'Chief financial officer of Three Rivers Resources, a Marcellus producer selling 130 MMcf/d at Transco Zone 5 under a supply deal with Duke Energy Carolinas.',
+      when: 'June', chk: 'September',
+      tape: [['COVENANT', 'Your lenders require at least half of the next 24 months of producing volumes to be hedged before the borrowing base is reaffirmed.'], ['CURVE', 'The next 12 months trade actively. Months 13 to 24 trade thinly: the bid-offer spread on the screen is five times wider.'], ['DEMAND', 'New LNG trains and gas-fired power for data centres support prices. Associated gas from oil basins and a mild winter would do the opposite.'], ['CASH', 'You have <span class="num">$30 million</span> of undrawn liquidity. Exchange futures need initial margin and daily variation margin. Swaps with your lenders are secured by the reserves and need none.']],
+      reg: [{ n: 'Oversupply', p: 0.30, t: 'Production growth outruns demand and a mild winter leaves storage full.' }, { n: 'Balanced market', p: 0.45, t: 'Supply and demand grow together.' }, { n: 'Tight market', p: 0.25, t: 'LNG and power demand arrive ahead of supply. Prices rise and stay up.' }],
+      fac: { y1: { m: [3.10, 3.90, 4.90], s: [0.30, 0.30, 0.45] }, y2: { m: [3.20, 3.95, 4.95], s: [0.45, 0.50, 0.70] }, z1: { m: [0.20, 0.35, 0.60], s: [0.10, 0.12, 0.25] }, z2: { m: [0.15, 0.30, 0.55], s: [0.12, 0.15, 0.30] } },
+      legs: [{ id: 'y1', n: 'Next 12 months of production', sign: 1, vol: 47.5e6, bench: 'NYMEX 12-month strip', F: 'y1', B: 'z1', bn: 'Transco Zone 5 basis', tools: { flat: ['fut', 'otc', 'opt', 'collar'], basis: 1, index: 0, fwd: 1 }, hw: { fut: 0.006, otc: 0.02, b: 0.03, fwd: 0.14 } },
+        { id: 'y2', n: 'Months 13 to 24 of production', sign: 1, vol: 47.5e6, bench: 'NYMEX months 13 to 24', F: 'y2', B: 'z2', bn: 'Transco Zone 5 basis', tools: { flat: ['fut', 'otc', 'opt', 'collar'], basis: 1, index: 0, fwd: 1 }, hw: { fut: 0.03, otc: 0.05, b: 0.07, fwd: 0.20 } }],
+      deals: [{ id: 'A', n: 'Sell at the Zone 5 monthly index', t: 'Duke pays the Transco Zone 5 first-of-month index each month for two years.', margin: 255e6, px: { y1: 'fom', y2: 'fom' } }, { id: 'B', n: 'Sell to Duke at a fixed price for two years', t: 'A fixed price 25 cents under today\'s forward value. No price exposure remains.', margin: 231.25e6, px: { y1: 'none', y2: 'none' } }],
+      limit: 35e6, liq: 30e6,
+      lesson: ['Three decisions sit inside one hedge: how much, how far out, and with what.', 'How far: liquidity thins with tenor. The second year costs several times more to hedge than the first, and its price is less certain. Most producers hedge a higher share of the near year and a lower share of the far year.', 'With what: exchange futures remove the price risk and replace it with cash risk. When prices rise the futures lose money daily and the margin has to be paid now, long before the gas is sold. A swap with the lenders carries no margin and costs a few cents more.', 'Henry Hub is only part of the price. The Zone 5 premium over Henry Hub moves too, and a basis swap fixes it.', 'A fixed-price physical sale to the buyer does all of this in one contract. Its cost is the discount the buyer takes for carrying the risk.']
+    },
+    eca: {
+      n: 'Costa Azul cargo to Tokyo Bay', short: 'LNG margin: JKM against Henry Hub', map: ['world', { lanes: { eca_tokyo: 'on', rl_tokyo: 'rival', nws_tokyo: 'rival' }, pts: ['eca', 'tokyo', 'incheon', 'raslaffan', 'nws', 'hormuz'], em: ['eca', 'tokyo'], sym: 2.0 }],
+      role: 'LNG trader at Meridian Energy Trading. One cargo of 3.5 million MMBtu loads at Energía Costa Azul in three months for delivery to Tokyo Bay.',
+      when: 'Three months before loading', chk: 'six weeks before loading',
+      tape: [['COST', 'You pay 115% of Henry Hub plus a <span class="num">$3.30</span> liquefaction fee for each MMBtu loaded. Freight to Tokyo Bay is <span class="num">$0.86</span>. To deliver 3.5 million MMBtu you are exposed to Henry Hub on <span class="num">4.025 million</span>.'], ['HORMUZ', 'Qatar is loading about half its pre-war volume. A reopening would return Qatari cargoes to Asia within weeks. A closure would remove the rest.'], ['PAPER', 'JKM futures trade, but thinly next to Henry Hub or TTF. The bid-offer spread is about 25 cents.'], ['CASH', 'Your credit line for margin is <span class="num">$12 million</span>. A short JKM futures position is marked to market every day.']],
+      reg: [{ n: 'Hormuz stays partly open', p: 0.50, t: 'Qatar keeps loading at about half its pre-war pace.' }, { n: 'Hormuz reopens', p: 0.30, t: 'Qatari cargoes return and Asian spot prices fall hard.' }, { n: 'Hormuz closes', p: 0.20, t: 'No Qatari LNG sails. Asia bids for every available cargo.' }],
+      fac: { jkm: { m: [27.0, 15.0, 37.0], s: [2.0, 2.0, 4.0] }, hh: { m: [3.20, 3.00, 3.50], s: [0.30, 0.25, 0.35] } },
+      legs: [{ id: 'lng', n: 'LNG sale delivered at Tokyo Bay', sign: 1, vol: 3.5e6, bench: 'JKM', F: 'jkm', tools: { flat: ['fut', 'opt'], basis: 0, index: 0, fwd: 1 }, hw: { fut: 0.12, fwd: 1.60 } },
+        { id: 'gas', n: 'Feedgas purchase at 115% of Henry Hub', sign: -1, vol: 4.025e6, bench: 'NYMEX Henry Hub', F: 'hh', tools: { flat: ['fut', 'opt'], basis: 0, index: 0, fwd: 0 }, hw: { fut: 0.005 } }],
+      deals: [{ id: 'A', n: 'Sell at the JKM index', t: 'The buyer pays the JKM assessment for the delivery month.', margin: 61.5e6, px: { lng: 'fom', gas: 'fom' } }, { id: 'B', n: 'Sell now at a fixed price', t: 'A Japanese utility pays a fixed price $1.60 under today\'s JKM forward. The Henry Hub cost stays open.', margin: 55.9e6, px: { lng: 'none', gas: 'fom' } }],
+      limit: 12.5e6, liq: 12e6,
+      lesson: ['An LNG cargo is a spread between two gas markets: JKM on the sale, Henry Hub on the cost. At today\'s prices JKM is by far the larger risk, but the Henry Hub leg is what turns a locked sale price into a locked margin.', 'The contract sets the hedge ratio. At 115% of Henry Hub, each MMBtu delivered needs 1.15 MMBtu of Henry Hub hedged.', 'Liquidity differs by market. Henry Hub costs half a cent to trade. JKM costs twelve.', 'A short futures hedge in a market that can spike needs cash. If Hormuz closes, the futures lose tens of millions months before the cargo is paid for. The margin line limits how much futures hedging you can carry.', 'A fixed-price sale moves that funding problem to the buyer for a discount. A put option protects the downside for a premium and needs no margin.']
+    },
+    gate: {
+      n: 'Cameron cargoes to Rotterdam', short: 'LNG margin with uncertain volume', map: ['world', { lanes: { la_gate: 'on', rl_gate: 'rival' }, pts: ['cameron', 'gate', 'raslaffan', 'hormuz', 'sabine', 'plaq'], em: ['cameron', 'gate'], sym: 2.0 }],
+      role: 'LNG trader at Meridian Energy Trading. Three cargoes are scheduled to load at Cameron LNG next quarter for delivery to the Gate terminal in Rotterdam.',
+      when: 'Three months before the quarter', chk: 'one month before the quarter',
+      tape: [['COST', 'You pay 115% of Henry Hub plus <span class="num">$2.80</span> for each MMBtu loaded. Freight to Rotterdam is <span class="num">$0.87</span>.'], ['VOLUME', 'Three cargoes are scheduled: 10.5 million MMBtu. Fog on the ship channel, plant trips and storm season mean about one quarter in three delivers only two. A cargo that slips loads the following quarter, so its margin is deferred. The hedge placed against it for this quarter is what goes wrong.'], ['PAPER', 'TTF futures and options are liquid. TTF is quoted in euros per megawatt-hour; the figures here are converted to dollars per MMBtu.'], ['CASH', 'Your credit line for margin is <span class="num">$40 million</span>.']],
+      reg: [{ n: 'Hormuz stays partly open', p: 0.50, t: 'Europe keeps competing with Asia for cargoes.' }, { n: 'Hormuz reopens', p: 0.30, t: 'Qatari cargoes return to Europe and TTF falls hard.' }, { n: 'Hormuz closes', p: 0.20, t: 'No Qatari LNG sails. TTF rises further.' }],
+      fac: { ttf: { m: [26.0, 15.5, 34.0], s: [2.0, 2.0, 3.5] }, hh: { m: [3.20, 3.00, 3.50], s: [0.30, 0.25, 0.35] } },
+      q: { p: 0.33, mult: 2 / 3 }, base: 2 / 3,
+      legs: [{ id: 'lng', n: 'LNG sales delivered at Gate', sign: 1, vol: 10.5e6, bench: 'TTF', F: 'ttf', tools: { flat: ['fut', 'otc', 'opt', 'mix'], basis: 0, index: 0, fwd: 0 }, hw: { fut: 0.04, otc: 0.10 } },
+        { id: 'gas', n: 'Feedgas purchases at 115% of Henry Hub', sign: -1, vol: 12.075e6, bench: 'NYMEX Henry Hub', F: 'hh', tools: { flat: ['fut', 'mix'], basis: 0, index: 0, fwd: 0 }, hw: { fut: 0.005 } }],
+      deals: [{ id: 'A', n: 'Sell at the TTF index', t: 'The buyer pays the TTF front-month price for each cargo delivered.', margin: 179.4e6, px: { lng: 'fom', gas: 'fom' } }],
+      limit: 25e6, liq: 40e6,
+      lesson: ['When the volume is uncertain, a hedge sized to the full schedule can become a position of its own. If a cargo does not load, the futures sold against it are an outright short.', 'Options fit uncertain volume. A put pays if prices fall and expires unused if the cargo never loads or prices rise. The premium is the most it can cost.', 'The usual structure is to swap the volume you are sure of and buy options on the rest.', 'Swaps with a bank instead of exchange futures remove the margin calls on the swapped volume.', 'The same logic applies to a utility hedging weather-driven load: fix the base, cap the swing.']
+    }
+  };
+  const ORDER = ['north', 'duke', 'eca', 'gate'];
+
+  /* ---------- simulation ---------- */
+  function draw(cs, r, n) {
+    const W = { n, reg: new Int8Array(n), f: {}, m: {}, q: new Float64Array(n) }, keys = Object.keys(cs.fac), probs = cs.reg.map(g => g.p);
+    for (const k of keys) { W.f[k] = new Float64Array(n); W.m[k] = new Float64Array(n); }
+    for (let i = 0; i < n; i++) {
+      const g = pick(r, probs); W.reg[i] = g; W.q[i] = cs.q && r() < cs.q.p ? cs.q.mult : 1;
+      for (const k of keys) { const fc = cs.fac[k], x = fc.m[g] + fc.s[g] * randn(r), x0 = cs.q0[k]; W.f[k][i] = x; W.m[k][i] = x0 + 0.5 * (x - x0) + 0.3 * cs.sbar[k] * randn(r); }
+    }
+    return W;
+  }
+  function prep(id) {
+    const cs = CASES[id]; if (cs.sim) return cs;
+    cs.id = id; cs.q0 = {}; cs.sbar = {};
+    for (const k in cs.fac) { cs.q0[k] = sum(cs.reg.map((g, i) => g.p * cs.fac[k].m[i])); cs.sbar[k] = sum(cs.reg.map((g, i) => g.p * cs.fac[k].s[i])); }
+    cs.eq = cs.q ? 1 - cs.q.p * (1 - cs.q.mult) : 1;
+    cs.sim = draw(cs, rng(hash('metrics|' + id)), N);
+    cs.opt = {};
+    for (const L of cs.legs) { // fair option terms from the simulated worlds
+      const ft = cs.sim.f[L.F], K = cs.q0[L.F]; let pc = 0, pp = 0, v = 0;
+      for (let i = 0; i < N; i++) { pc += Math.max(ft[i] - K, 0); pp += Math.max(K - ft[i], 0); v += (ft[i] - K) * (ft[i] - K); }
+      const sd = Math.sqrt(v / N), K1 = K - 0.6 * sd, ex = Kx => { let a = 0; for (let i = 0; i < N; i++) a += L.sign > 0 ? Math.max(ft[i] - Kx, 0) : Math.max(Kx - ft[i], 0); return a / N; };
+      let own = 0; for (let i = 0; i < N; i++) own += L.sign > 0 ? Math.max(K1 - ft[i], 0) : Math.max(ft[i] - (K + 0.6 * sd), 0); own /= N;
+      let lo = L.sign > 0 ? K : K - 4 * sd, hi = L.sign > 0 ? K + 4 * sd : K; // strike of the sold option that pays for the bought one
+      for (let it = 0; it < 40; it++) { const mid = (lo + hi) / 2, val = ex(mid); if (L.sign > 0 ? val > own : val < own) lo = mid; else hi = mid; }
+      cs.opt[L.id] = { K, prem: (L.sign > 0 ? pp : pc) / N * 1.06, kOwn: L.sign > 0 ? K1 : K + 0.6 * sd, kSold: (lo + hi) / 2 };
+    }
+    return cs;
+  }
+  const TC = { now: 1, layer: 0.8, wait: 0.6 }, NOWSH = { now: 1, layer: 0.5, wait: 0 };
+  function pnl(cs, st, W, detail) { // st: {deal, timing, legs:{id:{cov,flat,basis,index,fwd}}}
+    const n = W.n, out = new Float64Array(n), mg = new Float64Array(n), deal = cs.deals.find(d => d.id === st.deal), tm = st.timing || 'now', tc = TC[tm], sh = NOWSH[tm];
+    const ex = (k, i) => (tm === 'now' ? cs.q0[k] : tm === 'wait' ? W.m[k][i] : (cs.q0[k] + W.m[k][i]) / 2);
+    for (let i = 0; i < n; i++) {
+      let p = deal.margin, im = 0, mMid = 0, mFin = 0; const parts = detail ? [['Margin at plan prices', deal.margin]] : null;
+      for (const L of cs.legs) {
+        const px = deal.px[L.id], FT = W.f[L.F][i], BT = L.B ? W.f[L.B][i] : 0, DT = L.D ? W.f[L.D][i] : 0, gd = px === 'gd' && L.D;
+        if (px !== 'none') { const a = L.sign * L.vol * W.q[i] * ((FT + BT + (gd ? DT : 0)) - (cs.q0[L.F] + (L.B ? cs.q0[L.B] : 0) + (gd ? cs.q0[L.D] : 0))); p += a; if (parts) parts.push([L.n + ': price change', a]); }
+        const s = st.legs && st.legs[L.id]; if (!s || !(s.cov > 0)) continue;
+        const H = s.cov * L.vol, hs = -L.sign, Fx = ex(L.F, i), Bx = L.B ? ex(L.B, i) : 0, Dx = L.D ? ex(L.D, i) : 0, o = cs.opt[L.id];
+        if (s.fwd && L.tools.fwd) { const a = H * (hs * ((FT + BT + (gd ? DT : 0)) - (Fx + Bx + (gd ? Dx : 0))) - L.hw.fwd * tc); p += a; if (parts) parts.push([L.n + ': fixed-price forward', a]); continue; }
+        const optPay = () => (L.sign > 0 ? Math.max(o.K - FT, 0) : Math.max(FT - o.K, 0)) - o.prem;
+        if (s.flat === 'fut' || s.flat === 'otc') { const a = H * (hs * (FT - Fx) - (L.hw[s.flat] || L.hw.fut) * tc); p += a; if (parts) parts.push([L.n + ': ' + FLATN[s.flat].toLowerCase(), a]); if (s.flat === 'fut') { im += 0.08 * cs.q0[L.F] * H; mMid += sh * H * hs * (W.m[L.F][i] - cs.q0[L.F]); mFin += H * hs * (FT - Fx); } }
+        else if (s.flat === 'opt') { const a = H * optPay(); p += a; if (parts) parts.push([L.n + ': ' + (L.sign > 0 ? 'put' : 'call') + ' option', a]); }
+        else if (s.flat === 'collar') { const a = H * ((L.sign > 0 ? Math.max(o.kOwn - FT, 0) - Math.max(FT - o.kSold, 0) : Math.max(FT - o.kOwn, 0) - Math.max(o.kSold - FT, 0)) - (L.hw.otc || 0.02)); p += a; if (parts) parts.push([L.n + ': collar', a]); }
+        else if (s.flat === 'mix') { const b = cs.base || 0.7, Hl = Math.min(s.cov, b) * L.vol, Ho = Math.max(0, s.cov - b) * L.vol, a1 = Hl * (hs * (FT - Fx) - (L.hw.otc || L.hw.fut) * tc), a2 = Ho * optPay(); p += a1 + a2; if (parts) { parts.push([L.n + ': swap on the base', a1]); parts.push([L.n + ': option on the rest', a2]); } if (!L.hw.otc) { im += 0.08 * cs.q0[L.F] * Hl; mMid += sh * Hl * hs * (W.m[L.F][i] - cs.q0[L.F]); mFin += Hl * hs * (FT - Fx); } }
+        if (s.basis && L.B && L.tools.basis) { const a = H * (hs * (BT - Bx) - L.hw.b * tc); p += a; if (parts) parts.push([L.n + ': basis swap', a]); if (s.flat === 'fut') { im += 0.1 * H; mMid += sh * H * hs * (W.m[L.B][i] - cs.q0[L.B]); mFin += H * hs * (BT - Bx); } }
+        if (s.index && L.D && L.tools.index) { const a = H * (hs * (DT - Dx) - L.hw.i * tc); p += a; if (parts) parts.push([L.n + ': index swap', a]); }
+      }
+      out[i] = p; mg[i] = im + Math.max(0, -mMid, -mFin); if (parts) out.parts = parts;
+    }
+    out.mg = mg; return out;
+  }
+  function metrics(cs, st) {
+    const p = pnl(cs, st, cs.sim), a = Array.from(p).sort((x, y) => x - y), plan = cs.deals.find(d => d.id === st.deal).margin, E = sum(a) / a.length, q05 = quant(a, 0.05);
+    let es = 0, k = 0; for (const x of a) { if (x <= q05) { es += x; k++; } } const m = Array.from(p.mg).sort((x, y) => x - y), m95 = quant(m, 0.95);
+    const v = plan - q05, RA = E - Math.max(0, v - cs.limit) - 0.25 * Math.max(0, m95 - cs.liq);
+    return { p, E, var95: v, es95: plan - es / Math.max(k, 1), ploss: a.filter(x => x < 0).length / a.length, m95, RA, plan };
+  }
+  const unhedged = deal => ({ deal, timing: 'now', legs: {} });
+  function describe(cs, st) {
+    const d = cs.deals.find(x => x.id === st.deal), bits = [];
+    for (const L of cs.legs) { const s = st.legs[L.id]; if (!s || !(s.cov > 0)) continue; const t = s.fwd ? ['fixed-price forward'] : [s.flat && s.flat !== 'none' ? FLATN[s.flat].toLowerCase() : null, s.basis ? 'basis swap' : null, s.index ? 'index swap' : null].filter(Boolean); if (t.length) bits.push(`${L.n}: ${Math.round(s.cov * 100)}% with ${t.join(' + ')}`); }
+    return `${d.n}. ` + (bits.length ? bits.join('; ') + '.' : 'No hedge.');
+  }
+  DBG.ladder = { CASES, ORDER, prep, pnl, metrics, unhedged, describe, draw };
+  const BEST = (typeof LADDER_BEST !== 'undefined' && LADDER_BEST) || {};
+
+  /* ---------- interface ---------- */
+  const stratOf = (cs, v, hedged) => { const legs = {}; if (hedged) for (const L of cs.legs) legs[L.id] = { cov: v['cov_' + L.id] / 100, flat: v['flat_' + L.id], basis: !!v['basis_' + L.id], index: !!v['index_' + L.id], fwd: !!v['fwd_' + L.id] }; return { deal: v.deal, timing: v.timing, legs }; };
+  const dirWord = L => (L.sign > 0 ? 'Sell' : 'Buy');
+  level({
+    id: 'ladder', num: '7', book: 2, emb: 'ladder', title: 'Hedging: whether, when, which', parts: ORDER,
+    sum: 'Hedge four trades with futures, basis swaps, index swaps, options and forwards.',
+    seat: 'Four cases. In each you read the market, take a physical position, decide whether to hedge, when and how much, and with which instruments.',
+    seatOf: st => (st.part ? 'Your role: ' + CASES[st.part].role : 'Four cases. In each you read the market, take a physical position, decide whether to hedge, when and how much, and with which instruments.'),
+    init(part) {
+      if (!part || !CASES[part]) return { part: '', v: {} };
+      const cs = prep(part), v = { deal: cs.deals[0].id, timing: 'now' };
+      for (const L of cs.legs) { v['cov_' + L.id] = 100; v['flat_' + L.id] = 'none'; v['basis_' + L.id] = 0; v['index_' + L.id] = 0; v['fwd_' + L.id] = 0; }
+      return { part, step: 0, v };
+    },
+    steps: st => (st.part ? { list: ['A · Market', 'B · Physical position', 'C · Hedge or not', 'D · When and how much', 'E · Which instrument', 'Result'], at: st.step } : null),
+    live(st, k) { const cs = CASES[st.part]; return { ['lots_' + k.slice(4)]: this.lots(cs, st.v, cs.legs.find(L => 'cov_' + L.id === k)) }; },
+    lots(cs, v, L) { const H = v['cov_' + L.id] / 100 * L.vol; return `${F.n0(H)} MMBtu, about ${F.n0(H / 10000)} futures-sized lots`; },
+    view(st) {
+      if (!st.part) return `<div class="stack">${plate('The five steps', `<ul class="plain"><li><b class="gilt">A.</b> You are a commercial buyer or seller with the same news everyone else has: weather, supply, outages.</li><li><b class="gilt">B.</b> You take a physical position.</li><li><b class="gilt">C.</b> You look at what that position can lose and decide whether to hedge.</li><li><b class="gilt">D.</b> You decide when, and how much of each period.</li><li><b class="gilt">E.</b> You choose the instruments: futures, basis swaps, index swaps, options, forwards.</li></ul><p class="note">Scoring: each hedge is run through ${F.n0(N)} simulated outcomes. The score rewards expected profit and penalises a 95% loss beyond your risk limit and margin needs beyond your credit line. The best hedge brings the risk inside the limit at the lowest cost, which is often less than 100% of the volume. One outcome is then drawn for your class code.</p>`)}
+        <div class="windows">${ORDER.map((id, i) => { const cs = CASES[id], r = S.res['ladder-' + id]; return `<button class="win" data-go="ladder-${id}">${windowSVG(EMB.ladder, r ? 'done' : 'open')}<span><span class="win-n">Case ${i + 1}</span><span class="win-t" style="display:block">${cs.n}</span><span class="win-s" style="display:block">${cs.short}</span><span class="win-st">${r ? tileDone(r.seals, r.score) : '<span class="todo">○ To do</span>'}</span></span></button>`; }).join('')}</div></div>`;
+      const cs = CASES[st.part], v = st.v, deal = cs.deals.find(d => d.id === v.deal), map = mapFrame(cs.map[0], Object.assign({ label: cs.n }, cs.map[1]));
+      const plan = L => cs.q0[L.F] + (L.B ? cs.q0[L.B] : 0);
+      const next = (label, a) => `<div class="row" style="margin-top:14px">${st.step > 0 && st.step < 5 ? btn('Back', 'back', { cls: 'iron' }) : ''}${btn(label, a || 'next')}</div>`;
+      if (st.step === 0) return `<div class="split"><div class="stack">${plate(cs.when + ': market update', `<div class="slips">${cs.tape.map(t => slip(t[0], t[1])).join('')}</div>`)}${plate('Three scenarios', ledger(['Scenario', 'Probability', 'What happens'], cs.reg.map(g => [g.n, F.pct(g.p), `<span style="font-family:var(--f-body)">${g.t}</span>`])))}</div>
+        <div class="stack">${plate('Location', map)}${plate('Forward prices today', ledger(['Position', 'Benchmark', 'Forward', 'Basis', 'All-in'], cs.legs.map(L => [L.n, L.bench, F.p2(cs.q0[L.F]), L.B ? F.d2(cs.q0[L.B]) : 'none', F.p2(plan(L))])) + '<p class="note" style="margin-top:8px">Forwards are what you can trade today. They sit at the probability-weighted average of the three scenarios.</p>' + next('Continue to the physical position'))}</div></div>`;
+      if (st.step === 1) return `<div class="stack">${plate('B · Choose the physical position', `<div class="opts">${cs.deals.map(d => opt('deal', d.id, v.deal, d.n, `${d.t}<br>Margin at today's forward prices: <span class="num">${F.usd(d.margin)}</span>`)).join('')}</div>${next('Take this position')}`)}</div>`;
+      const exposed = cs.legs.some(L => deal.px[L.id] !== 'none');
+      if (st.step === 2) {
+        const m = st.m0, expo = cs.legs.filter(L => deal.px[L.id] !== 'none').map(L => [L.n, (L.sign > 0 ? 'Long ' : 'Short ') + F.n0(L.vol) + ' MMBtu', L.bench + (L.B ? ' + ' + L.bn : '') + (deal.px[L.id] === 'gd' ? ' + daily index' : ''), F.usd(L.vol * 0.1) + ' per 10 cents']);
+        return `<div class="split"><div class="stack">${plate('C · What the position can lose', exposed ? ledger(['Leg', 'Exposure', 'Price components open', 'Sensitivity'], expo) + `<div style="margin-top:12px">${kv([['95% loss against plan', F.usd(m.var95), 'your limit is ' + F.usd(cs.limit), m.var95 > cs.limit ? 'bad' : 'good'], ['Average of the worst 5%', F.usd(m.es95), 'expected shortfall'], ['Chance of losing money', F.pct(m.ploss), 'profit below zero']])}</div>` : '<p>This position has no price exposure. The margin is fixed.</p>')}</div>
+          <div class="stack">${plate('Unhedged profit across ' + F.n0(N) + ' simulated outcomes', histSVG({ a: m.p, fmt: F.usd, marks: [{ x: m.plan, t: 'plan', c: '#ddd5c3', anc: 'start' }, { x: m.plan - cs.limit, t: 'limit', c: '#d0564a', dash: true, anc: 'end' }], label: 'Unhedged profit distribution' }) + `<div class="row" style="margin-top:14px">${btn('Back', 'back', { cls: 'iron' })}${btn('Hedge', 'hedge')}${btn(exposed ? 'Stay unhedged and settle' : 'Settle without hedging', 'settle0', { cls: 'iron' })}</div>`)}</div></div>`;
+      }
+      if (st.step === 3) return `<div class="stack">${plate('D · When and how much', `<p>Set the share of each leg to hedge, and when to execute.</p>${cs.legs.map(L => `<h4>${L.n}</h4>${ledger(['Benchmark', 'Bid', 'Offer', 'Basis bid / offer'], [[L.bench, F.p3(cs.q0[L.F] - L.hw.fut), F.p3(cs.q0[L.F] + L.hw.fut), L.B && L.tools.basis ? F.d2(cs.q0[L.B] - L.hw.b) + ' / ' + F.d2(cs.q0[L.B] + L.hw.b) : 'none']])}${slider('cov_' + L.id, 'Share hedged', 0, 150, 5, v['cov_' + L.id], x => x + '%')}<p class="note" id="lots_${L.id}" style="margin-top:-4px">${this.lots(cs, v, L)}</p>`).join('')}<div class="groove"></div><h4>Timing</h4><div class="row">${seg('timing', v.timing, [['now', 'All today'], ['layer', 'Half today, half in ' + cs.chk], ['wait', 'Wait until ' + cs.chk]])}</div><p class="note" style="margin-top:8px">Waiting narrows the bid-offer spread by about 40% as the contract gets closer to delivery. The price you get then is not known today. Options are always bought today.</p>${next('Continue to instruments')}`)}</div>`;
+      if (st.step === 4) {
+        const legUI = L => { const f = v['flat_' + L.id], fw = v['fwd_' + L.id], o = cs.opt[L.id], H = v['cov_' + L.id] / 100 * L.vol;
+          const items = [['none', 'None']].concat(L.tools.flat.map(t => [t, t === 'opt' ? (L.sign > 0 ? 'Put option' : 'Call option') : FLATN[t]]));
+          const tick = []; if (fw) tick.push(`${dirWord(L)} ${F.n0(H)} MMBtu fixed-price physical at ${F.p2(plan(L) - L.sign * L.hw.fwd)}`); else { if (f === 'fut') tick.push(`${dirWord(L)} ${F.n0(H / 10000)} lots of ${L.bench} futures at ${F.p3(cs.q0[L.F] - L.sign * L.hw.fut)}. Margin required.`); if (f === 'otc') tick.push(`${dirWord(L)} a ${L.bench} swap with the bank on ${F.n0(H)} MMBtu at ${F.p3(cs.q0[L.F] - L.sign * L.hw.otc)}. No margin.`); if (f === 'opt') tick.push(`Buy ${L.sign > 0 ? 'puts' : 'calls'} struck at ${F.p2(o.K)} on ${F.n0(H)} MMBtu for ${F.p2(o.prem)} per MMBtu (${F.usd(o.prem * H)}).`); if (f === 'collar') tick.push(L.sign > 0 ? `Buy puts at ${F.p2(o.kOwn)} and sell calls at ${F.p2(o.kSold)} on ${F.n0(H)} MMBtu. No premium.` : `Buy calls at ${F.p2(o.kOwn)} and sell puts at ${F.p2(o.kSold)} on ${F.n0(H)} MMBtu. No premium.`); if (f === 'mix') tick.push(`Swap the first ${Math.round((cs.base || 0.7) * 100)}% of the volume and buy ${L.sign > 0 ? 'puts' : 'calls'} at ${F.p2(o.K)} on the rest of your hedged share.`); if (v['basis_' + L.id]) tick.push(`${dirWord(L)} the ${L.bn} swap at ${F.d2(cs.q0[L.B] - L.sign * L.hw.b)}${f === 'fut' ? ', cleared with margin' : ', with the bank, no margin'}.`); if (v['index_' + L.id]) tick.push(`${L.sign > 0 ? 'Pay Gas Daily, receive' : 'Receive Gas Daily, pay'} the monthly index ${F.d2(cs.q0[L.D])} on ${F.n0(H)} MMBtu.`); }
+          return `<h4>${L.n} · ${v['cov_' + L.id]}% hedged</h4>${v['cov_' + L.id] > 0 ? `<div class="row"><span class="small" style="min-width:150px">${L.bench} price</span>${fw ? '<span class="note">covered by the forward</span>' : seg('flat_' + L.id, f, items)}</div>${L.tools.basis ? `<div class="row" style="margin-top:8px"><span class="small" style="min-width:150px">${L.bn}</span>${fw ? '<span class="note">covered by the forward</span>' : seg('basis_' + L.id, v['basis_' + L.id], [[0, 'Leave open'], [1, 'Basis swap']])}</div>` : ''}${L.tools.index && deal.px[L.id] === 'gd' ? `<div class="row" style="margin-top:8px"><span class="small" style="min-width:150px">Daily against monthly index</span>${fw ? '<span class="note">covered by the forward</span>' : seg('index_' + L.id, v['index_' + L.id], [[0, 'Leave open'], [1, 'Index swap']])}</div>` : ''}${L.tools.fwd ? `<div class="row" style="margin-top:8px"><span class="small" style="min-width:150px">Or one contract</span>${seg('fwd_' + L.id, fw, [[0, 'Not used'], [1, 'Fixed-price physical forward']])}</div>` : ''}<p class="note ${tick.length ? '' : 'todo'}" style="margin-top:8px">${tick.length ? tick.join(' ') : '○ Nothing selected for this leg yet.'}</p>` : '<p class="note">Not hedged.</p>'}`; };
+        return `<div class="stack">${plate('E · Which instrument', `<p>Each price component of a leg needs its own instrument, or one contract that covers them all.</p>${cs.legs.map(legUI).join('<div class="groove"></div>')}${next('Execute and settle', 'settle')}`)}</div>`;
+      }
+      const R = st.R, g = cs.reg[R.w.reg[0]], b = BEST[st.part];
+      const px = cs.legs.map(L => [L.bench, F.p2(cs.q0[L.F]), F.p2(R.w.f[L.F][0])]).concat(cs.legs.filter(L => L.B).map(L => [L.bn, F.d2(cs.q0[L.B]), F.d2(R.w.f[L.B][0])]));
+      const rows = R.parts.map(p => [p[0], F.usd(p[1])]); rows.push(['Profit in this outcome', F.usd(R.out)]);
+      return `<div class="stack">${plate('Result: ' + g.n, verdict(R.score, R.m.var95 <= cs.limit && R.m.m95 <= cs.liq ? (R.score >= 85 ? 'Risk inside the limit at low cost.' : 'Risk inside the limit. A cheaper or closer hedge was available.') : R.m.var95 > cs.limit ? 'The 95% loss is still beyond the limit.' : 'The hedge needs more margin than your credit line.', `<p>${g.t}${cs.q && R.w.q[0] < 1 ? ' Only two of the three cargoes loaded.' : ''} You made <span class="num">${F.usd(R.out)}</span> against a plan of <span class="num">${F.usd(R.m.plan)}</span>. The score is based on all ${F.n0(N)} outcomes, so a good hedge scores well even when it loses money in the one that happened.</p>`, R.m.var95 <= cs.limit && R.m.m95 <= cs.liq ? 'good' : 'bad'))}
+        <div class="split"><div class="stack">${plate('Profit across all outcomes: unhedged and with your hedge', histSVG({ a: R.m0.p, b: R.m.p, fmt: F.usd, marks: [{ x: R.out, t: 'this outcome', c: '#ddd5c3', anc: 'start' }, { x: R.m.plan - cs.limit, t: 'limit', c: '#d0564a', dash: true, anc: 'end' }], label: 'Profit distribution, unhedged and hedged' }) + `<div style="margin-top:12px">${kv([['95% loss, unhedged', F.usd(R.m0.var95), 'limit ' + F.usd(cs.limit)], ['95% loss, your hedge', F.usd(R.m.var95), '', R.m.var95 > cs.limit ? 'bad' : 'good'], ['Expected cost of the hedge', F.usd(Math.max(0, R.m0.E - R.m.E)), 'spreads and premiums'], ['Margin needed, 95% case', F.usd(R.m.m95), 'credit line ' + F.usd(cs.liq), R.m.m95 > cs.liq ? 'bad' : 'good']])}</div>`)}${plate('Prices', ledger(['', 'Forward when you decided', 'Settled'], px))}</div>
+        <div class="stack">${plate('Profit in this outcome', ledger(['Item', 'Amount'], rows, rows.length - 1))}${plate('Key points', `<div class="lesson"><ul class="plain">${cs.lesson.map(t => `<li>${t}</li>`).join('')}</ul></div>${b ? `<p class="note" style="margin-top:10px"><b class="gilt">Highest-scoring hedge found:</b> ${describe(cs, b.st)}</p>` : ''}<div class="row" style="margin-top:14px">${btn('Try a different hedge', 'retry', { cls: 'iron' })}<button class="btn" data-go="ladder">All cases</button><button class="btn iron" data-go="home">All modules</button></div>`)}</div></div></div>`;
+    },
+    on(st, act) {
+      const cs = CASES[st.part], v = st.v;
+      if (act === 'next') { st.step++; if (st.step === 2) st.m0 = metrics(cs, unhedged(v.deal)); }
+      else if (act === 'back') st.step--;
+      else if (act === 'hedge') st.step = 3;
+      else if (act === 'retry') st.step = 1;
+      else if (act === 'settle' || act === 'settle0') {
+        const s = stratOf(cs, v, act === 'settle'), m = metrics(cs, s), m0 = st.m0 || metrics(cs, unhedged(v.deal)), w = draw(cs, rng(seedFor('ladder-' + st.part)), 1), o = pnl(cs, s, w, true), b = BEST[st.part];
+        const lo = b ? b.low : Math.min.apply(null, cs.deals.map(d => metrics(cs, unhedged(d.id)).RA)), hi = b ? b.ra : m.RA;
+        st.R = { m, m0, w, out: o[0], parts: o.parts, score: clamp(100 * (m.RA - lo) / ((hi - lo) || 1), 0, 100) }; st.step = 5; App.finish('ladder-' + st.part, st.R.score);
+      }
+    }
+  });
+})();
+
+/* ---------- boot ---------- */
+if (window.claude && window.claude.hot && window.claude.hot.ready) { try { window.claude.hot.snapshot(() => S); } catch (e) { /* optional */ } window.claude.hot.ready(boot); } else boot((window.claude && window.claude.hot && window.claude.hot.data) || {});
+
+</script>
+</body>
+</html>
